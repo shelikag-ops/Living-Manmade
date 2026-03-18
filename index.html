@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The World Sorter Academy 🔬</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bio:    #2e7d32;
+      --bio-lt: #66bb6a;
+      --earth:  #5d4037;
+      --earth-lt: #a1887f;
+      --made:   #1565c0;
+      --made-lt: #42a5f5;
+      --game:   #6a1b9a;
+      --quiz:   #ad1457;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #111;
+      overflow: hidden;
+      width: 100vw; height: 100vh;
+    }
+    #app { width: 100vw; height: 100vh; position: relative; }
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 38px 70px 58px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: all; }
+
+    /* ── NAV ── */
+    .nav-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      cursor: pointer; font-size: 22px; z-index: 200;
+      background: rgba(255,255,255,0.18); color: white;
+      backdrop-filter: blur(6px); transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-arrow:hover { background: rgba(255,255,255,0.38); transform: translateY(-50%) scale(1.12); }
+    #prev-btn { left: 12px; }
+    #next-btn { right: 12px; }
+    .nav-arrow:disabled { opacity: 0.2; cursor: default; }
+    .nav-arrow:disabled:hover { transform: translateY(-50%) scale(1); background: rgba(255,255,255,0.18); }
+    .dots { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 7px; z-index: 200; }
+    .dot { width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.25); cursor: pointer; transition: all 0.25s; }
+    .dot.active { background: white; transform: scale(1.4); }
+
+    /* ── TYPOGRAPHY ── */
+    .slide-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(26px,4.8vw,54px); color: white; text-align: center;
+      margin-bottom: 2.5vh; text-shadow: 0 3px 12px rgba(0,0,0,0.25);
+    }
+    .slide-title.dark { color: #1a1a2e; text-shadow: none; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes bounceIn {
+      0%{transform:scale(0.4);opacity:0} 60%{transform:scale(1.05)} 80%{transform:scale(0.96)} 100%{transform:scale(1);opacity:1}
+    }
+    @keyframes fadeUp {
+      from{opacity:0;transform:translateY(26px)} to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes float {
+      0%,100%{transform:translateY(0)} 50%{transform:translateY(-13px)}
+    }
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.14)} 100%{transform:scale(1)} }
+    @keyframes shimmer { 0%,100%{opacity:0.7} 50%{opacity:1} }
+    @keyframes confetti-fall {
+      0%{transform:translateY(-10vh) rotate(0deg);opacity:1}
+      100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+    }
+    @keyframes rise {
+      0%{transform:translateY(110vh) rotate(0deg) scale(1);opacity:0.6}
+      100%{transform:translateY(-20vh) rotate(540deg) scale(0.5);opacity:0}
+    }
+
+    /* ════════════ SLIDE 1: TITLE ════════════ */
+    #slide-1 { background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0d2137 100%); overflow:hidden; }
+    .bg-float { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .bg-dot {
+      position:absolute; border-radius:50%;
+      animation: rise linear infinite;
+    }
+    .t-main {
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(42px,8.5vw,100px);
+      color:white; text-align:center; line-height:1.0;
+      text-shadow:0 0 40px rgba(100,200,100,0.5),0 4px 20px rgba(0,0,0,0.4);
+      animation:bounceIn 0.9s ease both; z-index:1;
+    }
+    .t-sub {
+      font-size:clamp(14px,2.1vw,24px);
+      color:rgba(255,255,255,0.82); margin-top:14px;
+      text-align:center; animation:fadeUp 0.9s ease 0.4s both; z-index:1;
+    }
+    .t-boxes {
+      display:flex; gap:3vw; margin-top:3.5vh;
+      animation:fadeUp 1s ease 0.7s both; z-index:1;
+    }
+    .t-box {
+      border-radius:20px; padding:12px 22px;
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(13px,1.7vw,20px); color:white;
+      animation:float 3s ease-in-out infinite;
+    }
+    .t-box.bio   { background:linear-gradient(135deg,#4caf50,#1b5e20); animation-delay:0s; }
+    .t-box.earth { background:linear-gradient(135deg,#8d6e63,#3e2723); animation-delay:0.5s; }
+    .t-box.made  { background:linear-gradient(135deg,#42a5f5,#0d47a1); animation-delay:1s; }
+
+    /* ════════════ SLIDE 2: GOALS ════════════ */
+    #slide-2 { background:linear-gradient(135deg,#1b5e20 0%,#2e7d32 50%,#1a237e 100%); }
+    .goals-row { display:flex; gap:2.5vw; justify-content:center; flex-wrap:wrap; }
+    .goal-card {
+      background:rgba(255,255,255,0.13); border:2px solid rgba(255,255,255,0.28);
+      backdrop-filter:blur(8px); border-radius:22px; padding:2.5vh 2vw;
+      text-align:center; color:white;
+      width:25vw; min-width:170px; max-width:260px;
+      animation:fadeUp 0.7s ease both;
+    }
+    .goal-card:nth-child(1){animation-delay:0.1s}
+    .goal-card:nth-child(2){animation-delay:0.25s}
+    .goal-card:nth-child(3){animation-delay:0.4s}
+    .goal-emoji { font-size:clamp(28px,4.5vw,52px); margin-bottom:8px; }
+    .goal-label { font-family:'Fredoka One',cursive; font-size:clamp(14px,2vw,22px); margin-bottom:6px; }
+    .goal-desc { font-size:clamp(11px,1.3vw,15px); opacity:0.88; line-height:1.5; }
+
+    /* ════════════ SLIDE 3: THE 3 CATEGORIES ════════════ */
+    #slide-3 { background:#f0f4ff; }
+    .cat-row { display:flex; gap:2.5vw; justify-content:center; flex-wrap:wrap; }
+    .cat-card {
+      border-radius:26px; padding:3vh 2.2vw;
+      text-align:center; color:white;
+      width:27vw; min-width:190px; max-width:290px;
+      animation:fadeUp 0.7s ease both;
+      box-shadow:0 8px 28px rgba(0,0,0,0.15);
+    }
+    .cat-card.bio   { background:linear-gradient(145deg,#66bb6a,#1b5e20); animation-delay:0.1s; }
+    .cat-card.earth { background:linear-gradient(145deg,#a1887f,#3e2723); animation-delay:0.2s; }
+    .cat-card.made  { background:linear-gradient(145deg,#64b5f6,#0d47a1); animation-delay:0.3s; }
+    .cat-big { font-size:clamp(40px,6.5vw,76px); margin-bottom:10px; animation:float 3s ease-in-out infinite; }
+    .cat-card.earth .cat-big{animation-delay:0.7s}
+    .cat-card.made .cat-big{animation-delay:1.4s}
+    .cat-name { font-family:'Fredoka One',cursive; font-size:clamp(18px,2.8vw,34px); margin-bottom:8px; }
+    .cat-rule { font-size:clamp(11px,1.4vw,15px); opacity:0.92; line-height:1.55; }
+    .cat-ex { margin-top:10px; font-size:clamp(18px,2.2vw,28px); }
+    .cat-includes { margin-top:8px; font-size:clamp(10px,1.2vw,13px); opacity:0.8; font-style:italic; }
+
+    /* ════════════ SLIDE 4: SORT GAME ════════════ */
+    #slide-4 { background:linear-gradient(160deg,#1c0533 0%,#3d1278 100%); }
+    .game-score-bar {
+      display:flex; align-items:center; gap:14px; margin-bottom:1.5vh;
+      font-family:'Fredoka One',cursive; color:white; font-size:clamp(13px,1.8vw,20px);
+    }
+    .game-score-val {
+      background:rgba(255,255,255,0.15); border-radius:30px;
+      padding:4px 16px; font-size:clamp(15px,2vw,24px);
+      border:2px solid rgba(255,255,255,0.3);
+    }
+    #items-bank {
+      display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+      min-height:60px; background:rgba(255,255,255,0.07);
+      border:2px dashed rgba(255,255,255,0.28); border-radius:18px;
+      padding:12px 16px; width:100%; margin-bottom:1.5vh;
+    }
+    .drag-item {
+      background:white; border-radius:50px; padding:7px 16px;
+      font-size:clamp(13px,1.6vw,18px); font-weight:700; cursor:grab;
+      user-select:none; transition:transform 0.15s,box-shadow 0.15s;
+      box-shadow:0 3px 8px rgba(0,0,0,0.2); animation:fadeUp 0.4s ease both;
+    }
+    .drag-item:active { cursor:grabbing; transform:scale(1.1); }
+    .drag-item.dragging { opacity:0.35; }
+    .drop-zones { display:flex; gap:1.5vw; width:100%; justify-content:center; }
+    .drop-zone {
+      flex:1; max-width:30vw; border-radius:18px;
+      padding:12px 10px; min-height:120px;
+      border:3px dashed rgba(255,255,255,0.35);
+      transition:border-color 0.2s,background 0.2s;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .drop-zone.over { border-style:solid; background:rgba(255,255,255,0.1); }
+    .drop-zone[data-cat="bio"]   { border-color:#66bb6a; }
+    .drop-zone[data-cat="earth"] { border-color:#a1887f; }
+    .drop-zone[data-cat="made"]  { border-color:#64b5f6; }
+    .drop-zone-title {
+      font-family:'Fredoka One',cursive; font-size:clamp(13px,1.8vw,22px);
+      color:white; margin-bottom:8px; text-align:center;
+    }
+    .drop-zone[data-cat="bio"]   .drop-zone-title { color:#81c784; }
+    .drop-zone[data-cat="earth"] .drop-zone-title { color:#bcaaa4; }
+    .drop-zone[data-cat="made"]  .drop-zone-title { color:#90caf9; }
+    .drop-zone-items { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+    .sorted-item {
+      border-radius:40px; padding:4px 12px; font-size:clamp(11px,1.3vw,14px); font-weight:700; color:white;
+    }
+    .sorted-item.correct   { background:#22c55e; }
+    .sorted-item.incorrect { background:#ef4444; }
+    .game-reset-btn {
+      background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.35);
+      color:white; border-radius:50px; padding:7px 20px;
+      font-family:'Fredoka One',cursive; font-size:clamp(12px,1.5vw,17px);
+      cursor:pointer; transition:all 0.2s; margin-left:8px;
+    }
+    .game-reset-btn:hover { background:rgba(255,255,255,0.28); transform:scale(1.05); }
+
+    /* ════════════ SLIDES 5,6,7,8 — INFO SLIDES ════════════ */
+    #slide-5 { background:linear-gradient(145deg,#e8f5e9,#c8e6c9); }
+    #slide-6 { background:linear-gradient(145deg,#f1f8e9,#dcedc8); }
+    #slide-7 { background:linear-gradient(145deg,#efebe9,#d7ccc8); }
+    #slide-8 { background:linear-gradient(145deg,#e3f2fd,#bbdefb); }
+
+    .info-layout { display:flex; gap:3.5vw; align-items:flex-start; width:100%; }
+    .info-left { flex:1; }
+    .info-right { flex:1; display:flex; flex-direction:column; gap:12px; }
+
+    .big-icon-circle {
+      width:clamp(90px,14vw,170px); height:clamp(90px,14vw,170px);
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:clamp(44px,7.5vw,90px); margin:0 auto 16px;
+      animation:float 3s ease-in-out infinite;
+    }
+    .bio-circle   { background:linear-gradient(145deg,#66bb6a,#1b5e20); }
+    .earth-circle { background:linear-gradient(145deg,#a1887f,#3e2723); }
+    .made-circle  { background:linear-gradient(145deg,#64b5f6,#0d47a1); }
+
+    .def-box {
+      border-radius:18px; padding:16px 20px;
+      font-size:clamp(12px,1.5vw,17px); line-height:1.6; font-weight:600;
+    }
+    .bio-def   { background:rgba(46,125,50,0.12);  border-left:5px solid #2e7d32; color:#1b5e20; }
+    .earth-def { background:rgba(93,64,55,0.12);   border-left:5px solid #5d4037; color:#3e2723; }
+    .made-def  { background:rgba(21,101,192,0.12); border-left:5px solid #1565c0; color:#0d47a1; }
+
+    .example-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .example-item {
+      border-radius:14px; padding:10px 6px; text-align:center;
+      font-weight:700; font-size:clamp(11px,1.3vw,15px);
+      animation:fadeUp 0.5s ease both;
+    }
+    .bio-ex   { background:rgba(46,125,50,0.13);  color:#1b5e20; }
+    .earth-ex { background:rgba(93,64,55,0.13);   color:#3e2723; }
+    .made-ex  { background:rgba(21,101,192,0.13); color:#0d47a1; }
+    .ex-emoji { font-size:clamp(20px,2.8vw,32px); display:block; margin-bottom:3px; }
+
+    .fun-fact-box {
+      border-radius:14px; padding:12px 16px;
+      font-size:clamp(11px,1.3vw,14px); line-height:1.5; font-weight:600;
+    }
+    .bio-fact   { background:#2e7d32; color:white; }
+    .earth-fact { background:#5d4037; color:white; }
+    .made-fact  { background:#1565c0; color:white; }
+
+    /* ════════════ SLIDE 6: TRICKY CASES ════════════ */
+    .tricky-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:2vw; width:100%;
+    }
+    .tricky-card {
+      border-radius:18px; overflow:hidden; cursor:pointer;
+      box-shadow:0 4px 16px rgba(0,0,0,0.1);
+      transition:transform 0.2s; user-select:none;
+    }
+    .tricky-card:hover { transform:scale(1.02); }
+    .tricky-front {
+      padding:16px 12px; text-align:center; min-height:100px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .tricky-emoji { font-size:clamp(30px,4.5vw,52px); margin-bottom:6px; }
+    .tricky-name { font-family:'Fredoka One',cursive; font-size:clamp(14px,2vw,22px); }
+    .tricky-q { font-size:clamp(10px,1.2vw,13px); color:rgba(0,0,0,0.55); margin-top:4px; font-weight:700; }
+    .tricky-answer {
+      padding:0 14px; max-height:0; overflow:hidden;
+      transition:max-height 0.4s ease,padding 0.3s;
+      font-size:clamp(11px,1.3vw,14px); font-weight:700; line-height:1.55;
+    }
+    .tricky-answer.open { max-height:120px; padding:10px 14px 12px; }
+    .tricky-card.bio-card .tricky-front   { background:rgba(46,125,50,0.12); }
+    .tricky-card.earth-card .tricky-front { background:rgba(93,64,55,0.12); }
+    .tricky-card.made-card .tricky-front  { background:rgba(21,101,192,0.12); }
+    .tricky-card.bio-card .tricky-answer  { background:#e8f5e9; color:#1b5e20; }
+    .tricky-card.earth-card .tricky-answer{ background:#efebe9; color:#3e2723; }
+    .tricky-card.made-card .tricky-answer { background:#e3f2fd; color:#0d47a1; }
+    .tricky-badge {
+      display:inline-block; border-radius:30px; padding:2px 10px;
+      font-size:clamp(9px,1.1vw,12px); font-weight:800; margin-top:4px; color:white;
+    }
+    .badge-bio   { background:#2e7d32; }
+    .badge-earth { background:#5d4037; }
+    .badge-made  { background:#1565c0; }
+
+    /* ════════════ SLIDE 9: RAW MATERIALS GAME ════════════ */
+    #slide-9 { background:linear-gradient(160deg,#0d2137 0%,#1a4a6b 100%); }
+    .raw-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:2vw; width:100%;
+    }
+    .raw-card {
+      background:rgba(255,255,255,0.09);
+      border:2px solid rgba(255,255,255,0.2);
+      border-radius:18px; padding:14px 12px; text-align:center;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .raw-card:hover { background:rgba(255,255,255,0.16); transform:translateY(-3px); }
+    .raw-card.solved { border-color:#22c55e; background:rgba(34,197,94,0.15); }
+    .raw-product-emoji { font-size:clamp(28px,4vw,48px); margin-bottom:6px; }
+    .raw-product-name {
+      font-family:'Fredoka One',cursive; color:white;
+      font-size:clamp(13px,1.7vw,20px); margin-bottom:8px;
+    }
+    .raw-options { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+    .raw-opt {
+      background:rgba(255,255,255,0.12); border:1.5px solid rgba(255,255,255,0.25);
+      border-radius:30px; padding:4px 12px; color:white;
+      font-size:clamp(10px,1.2vw,14px); font-weight:700; cursor:pointer;
+      transition:all 0.18s;
+    }
+    .raw-opt:hover { background:rgba(255,255,255,0.25); }
+    .raw-opt.opt-correct { background:#22c55e; border-color:#16a34a; animation:pop 0.35s ease; }
+    .raw-opt.opt-wrong   { background:#ef4444; border-color:#dc2626; }
+    .raw-opt:disabled    { cursor:default; }
+    .raw-result { font-size:clamp(10px,1.2vw,13px); color:#86efac; font-weight:700; margin-top:5px; min-height:16px; }
+
+    /* ════════════ SLIDES 10,15 — VIDEO ════════════ */
+    #slide-10, #slide-15 { background:linear-gradient(160deg,#0d1117 0%,#1a1f35 100%); }
+    .video-wrapper {
+      width:min(78vw,780px); aspect-ratio:16/9;
+      border-radius:18px; overflow:hidden;
+      box-shadow:0 12px 48px rgba(0,0,0,0.5);
+      border:3px solid rgba(255,255,255,0.1);
+    }
+    .video-wrapper iframe { width:100%; height:100%; border:none; }
+    .video-note { color:rgba(255,255,255,0.5); font-size:clamp(11px,1.2vw,14px); margin-top:10px; text-align:center; }
+    .yt-link {
+      display:inline-block; margin-top:8px;
+      background:#FF0000; color:white; text-decoration:none;
+      border-radius:50px; padding:7px 20px;
+      font-weight:700; font-size:clamp(11px,1.3vw,15px); transition:all 0.2s;
+    }
+    .yt-link:hover { background:#cc0000; transform:scale(1.05); }
+
+    /* ════════════ SLIDE 11: 4 CLUES ════════════ */
+    #slide-11 { background:linear-gradient(145deg,#f8f9ff,#e8f5e9); }
+    .clues-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2.5vw; width:100%; }
+    .clue-card {
+      background:white; border-radius:22px; padding:2.5vh 2vw;
+      box-shadow:0 4px 18px rgba(0,0,0,0.1);
+      display:flex; gap:14px; align-items:flex-start;
+      animation:fadeUp 0.6s ease both;
+      border-left:6px solid;
+    }
+    .clue-card:nth-child(1){animation-delay:0.05s; border-color:#2e7d32;}
+    .clue-card:nth-child(2){animation-delay:0.12s; border-color:#1565c0;}
+    .clue-card:nth-child(3){animation-delay:0.19s; border-color:#e65100;}
+    .clue-card:nth-child(4){animation-delay:0.26s; border-color:#ad1457;}
+    .clue-icon { font-size:clamp(28px,4vw,46px); flex-shrink:0; }
+    .clue-body {}
+    .clue-letter {
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(11px,1.3vw,15px); color:#888; margin-bottom:2px;
+    }
+    .clue-title {
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(15px,2.2vw,26px); color:#1a1a2e; margin-bottom:4px;
+    }
+    .clue-desc { font-size:clamp(11px,1.4vw,15px); color:#444; line-height:1.55; font-weight:600; }
+    .clue-example { font-size:clamp(10px,1.2vw,13px); color:#777; font-style:italic; margin-top:4px; }
+
+    /* ════════════ SLIDE 12: REAL OR FAKE GAME ════════════ */
+    #slide-12 { background:linear-gradient(160deg,#1b5e20 0%,#2e7d32 100%); }
+    .orf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2vw; width:100%; }
+    .orf-card {
+      background:rgba(255,255,255,0.1); border:2px solid rgba(255,255,255,0.25);
+      border-radius:20px; padding:14px 12px; text-align:center;
+      animation:fadeUp 0.5s ease both;
+    }
+    .orf-emoji { font-size:clamp(34px,5vw,58px); margin-bottom:8px; }
+    .orf-name { font-family:'Fredoka One',cursive; font-size:clamp(14px,1.9vw,22px); color:white; margin-bottom:10px; }
+    .orf-btns { display:flex; gap:8px; justify-content:center; }
+    .orf-btn {
+      border:2px solid rgba(255,255,255,0.4); border-radius:30px;
+      padding:6px 14px; color:white; font-weight:700; cursor:pointer;
+      font-size:clamp(12px,1.5vw,16px); transition:all 0.2s; background:rgba(255,255,255,0.1);
+    }
+    .orf-btn:hover { background:rgba(255,255,255,0.25); }
+    .orf-btn.btn-correct { background:#22c55e; border-color:#16a34a; animation:pop 0.35s ease; }
+    .orf-btn.btn-wrong   { background:#ef4444; border-color:#dc2626; }
+    .orf-feedback { margin-top:8px; font-size:clamp(10px,1.2vw,14px); color:rgba(255,255,255,0.8); font-weight:700; min-height:18px; }
+    .orf-score-bar {
+      font-family:'Fredoka One',cursive; color:white; text-align:center;
+      font-size:clamp(14px,2vw,22px); margin-bottom:1.5vh;
+    }
+
+    /* ════════════ SLIDE 13: TECHNOLOGY ════════════ */
+    #slide-13 { background:linear-gradient(145deg,#e3f2fd,#e8eaf6); }
+    .tech-steps {
+      display:flex; align-items:center; gap:1.5vw; justify-content:center;
+      width:100%; margin:1.5vh 0;
+    }
+    .tech-step {
+      background:white; border-radius:18px; padding:14px 12px; text-align:center;
+      box-shadow:0 4px 14px rgba(0,0,0,0.1); flex:1; max-width:160px;
+      animation:fadeUp 0.5s ease both;
+    }
+    .tech-step-emoji { font-size:clamp(24px,3.5vw,42px); margin-bottom:6px; }
+    .tech-step-label { font-family:'Fredoka One',cursive; font-size:clamp(11px,1.5vw,18px); color:#1565c0; }
+    .tech-arrow { font-size:clamp(18px,2.5vw,30px); color:#888; flex-shrink:0; }
+    .tech-example-box {
+      background:linear-gradient(135deg,#1565c0,#0d47a1);
+      border-radius:18px; padding:14px 20px; text-align:center;
+      color:white; font-weight:700; font-size:clamp(12px,1.5vw,17px); line-height:1.6;
+      margin:1vh 0;
+    }
+    .tech-future {
+      background:linear-gradient(135deg,#6a1b9a,#4a148c);
+      border-radius:16px; padding:14px 20px; text-align:center;
+      color:white; font-size:clamp(12px,1.5vw,16px); line-height:1.55; font-weight:600;
+    }
+
+    /* ════════════ SLIDE 14: ANIMAL BUILDERS ════════════ */
+    #slide-14 { background:linear-gradient(145deg,#e8f5e9,#f1f8e9); }
+    .builders-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2vw; width:100%; }
+    .builder-card {
+      background:white; border-radius:20px; padding:14px 10px; text-align:center;
+      box-shadow:0 4px 16px rgba(0,0,0,0.09); animation:fadeUp 0.5s ease both;
+      border-top:5px solid;
+    }
+    .builder-card:nth-child(1){border-color:#2e7d32;animation-delay:0.05s}
+    .builder-card:nth-child(2){border-color:#1565c0;animation-delay:0.1s}
+    .builder-card:nth-child(3){border-color:#e65100;animation-delay:0.15s}
+    .builder-card:nth-child(4){border-color:#6a1b9a;animation-delay:0.2s}
+    .builder-card:nth-child(5){border-color:#ad1457;animation-delay:0.25s}
+    .builder-emoji { font-size:clamp(28px,4vw,48px); margin-bottom:6px; }
+    .builder-name { font-family:'Fredoka One',cursive; font-size:clamp(13px,1.7vw,20px); color:#222; margin-bottom:4px; }
+    .builder-desc { font-size:clamp(10px,1.2vw,13px); color:#555; line-height:1.5; font-weight:600; }
+    .vs-box {
+      background:linear-gradient(135deg,#1b5e20,#0d47a1);
+      border-radius:16px; padding:12px 20px; color:white;
+      font-size:clamp(11px,1.4vw,16px); font-weight:700; line-height:1.55;
+      text-align:center; margin-top:1.5vh;
+    }
+
+    /* ════════════ SLIDE 16: BODY TECHNOLOGY ════════════ */
+    #slide-16 { background:linear-gradient(160deg,#0a0a23 0%,#1a1a5e 100%); }
+    .body-tech-row { display:flex; gap:3vw; width:100%; align-items:flex-start; margin-bottom:2vh; }
+    .body-tech-card {
+      flex:1; background:rgba(255,255,255,0.09);
+      border:2px solid rgba(255,255,255,0.2); border-radius:20px;
+      padding:16px 14px; text-align:center; animation:fadeUp 0.6s ease both;
+    }
+    .body-tech-card:nth-child(1){animation-delay:0.05s}
+    .body-tech-card:nth-child(2){animation-delay:0.15s}
+    .body-tech-card:nth-child(3){animation-delay:0.25s}
+    .btc-emoji { font-size:clamp(28px,4vw,46px); margin-bottom:8px; }
+    .btc-title { font-family:'Fredoka One',cursive; font-size:clamp(13px,1.7vw,20px); color:white; margin-bottom:5px; }
+    .btc-desc { font-size:clamp(10px,1.2vw,14px); color:rgba(255,255,255,0.78); line-height:1.5; font-weight:600; }
+    .velcro-box {
+      background:linear-gradient(135deg,#f9a825,#e65100);
+      border-radius:18px; padding:14px 24px; width:100%;
+      color:#3a1a00; font-weight:700; font-size:clamp(12px,1.5vw,17px); line-height:1.55; text-align:center;
+    }
+
+    /* ════════════ SLIDE 17: STORIES VS REALITY ════════════ */
+    #slide-17 { background:linear-gradient(145deg,#1a237e,#311b92); }
+    .svr-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2.5vw; width:100%; }
+    .svr-card {
+      background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.2);
+      border-radius:20px; overflow:hidden; cursor:pointer; transition:all 0.2s;
+    }
+    .svr-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,0.4); }
+    .svr-top { padding:16px 14px; text-align:center; }
+    .svr-emoji { font-size:clamp(28px,4vw,46px); display:block; margin-bottom:8px; }
+    .svr-q { font-family:'Fredoka One',cursive; font-size:clamp(12px,1.5vw,18px); color:white; line-height:1.35; }
+    .svr-btn {
+      width:100%; background:rgba(255,255,255,0.1); border:none;
+      border-top:1px solid rgba(255,255,255,0.15); color:rgba(255,255,255,0.65);
+      padding:9px; font-family:'Fredoka One',cursive; font-size:clamp(12px,1.5vw,16px);
+      cursor:pointer; transition:background 0.2s;
+    }
+    .svr-btn:hover { background:rgba(255,255,255,0.2); }
+    .svr-answer {
+      background:rgba(255,215,0,0.15); border-top:2px solid gold;
+      padding:0 14px; max-height:0; overflow:hidden;
+      transition:max-height 0.4s ease,padding 0.3s;
+      font-size:clamp(11px,1.3vw,14px); color:#fffde7; font-weight:700; line-height:1.55;
+    }
+    .svr-answer.open { max-height:150px; padding:10px 14px; }
+
+    /* ════════════ SLIDE 18: QUIZ ════════════ */
+    #slide-18 { background:linear-gradient(135deg,#1a0533 0%,#3d0a78 100%); }
+    .quiz-score-badge {
+      position:absolute; top:18px; right:72px;
+      background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.28);
+      border-radius:50px; padding:5px 16px; color:white;
+      font-family:'Fredoka One',cursive; font-size:clamp(13px,1.7vw,19px);
+    }
+    .quiz-progress { display:flex; gap:7px; margin-bottom:1.8vh; }
+    .q-dot { width:13px; height:13px; border-radius:50%; background:rgba(255,255,255,0.2); transition:all 0.3s; }
+    .q-dot.answered { background:#22c55e; }
+    .q-dot.current  { background:white; transform:scale(1.3); }
+    .quiz-card {
+      background:rgba(255,255,255,0.1); border:2px solid rgba(255,255,255,0.2);
+      border-radius:26px; padding:2.5vh 2.8vw; width:min(78vw,700px); text-align:center;
+    }
+    .q-number { font-family:'Fredoka One',cursive; font-size:clamp(11px,1.4vw,15px); color:rgba(255,255,255,0.5); margin-bottom:7px; letter-spacing:2px; text-transform:uppercase; }
+    .q-text { font-family:'Fredoka One',cursive; font-size:clamp(17px,2.6vw,30px); color:white; margin-bottom:2.5vh; line-height:1.3; }
+    .q-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .q-btn {
+      background:rgba(255,255,255,0.11); border:2px solid rgba(255,255,255,0.24);
+      border-radius:14px; padding:12px 14px; color:white;
+      font-family:'Nunito',sans-serif; font-size:clamp(12px,1.6vw,18px); font-weight:700;
+      cursor:pointer; transition:all 0.2s; text-align:center;
+    }
+    .q-btn:hover:not(:disabled) { background:rgba(255,255,255,0.23); transform:scale(1.03); }
+    .q-btn.correct   { background:#22c55e; border-color:#16a34a; animation:pop 0.4s ease; }
+    .q-btn.incorrect { background:#ef4444; border-color:#dc2626; }
+    .q-btn:disabled  { cursor:default; }
+    .q-feedback {
+      margin-top:14px; font-family:'Fredoka One',cursive;
+      font-size:clamp(14px,2vw,22px); min-height:32px; transition:all 0.3s;
+    }
+    .q-feedback.good { color:#86efac; }
+    .q-feedback.bad  { color:#fca5a5; }
+    .q-next-btn {
+      margin-top:14px; background:white; color:#3d0a78; border:none;
+      border-radius:50px; padding:9px 28px; font-family:'Fredoka One',cursive;
+      font-size:clamp(13px,1.7vw,19px); cursor:pointer; display:none; transition:all 0.2s;
+    }
+    .q-next-btn:hover { transform:scale(1.05); }
+    .q-next-btn.show { display:inline-block; }
+
+    /* ════════════ SLIDE 19: HOMEWORK ════════════ */
+    #slide-19 { background:linear-gradient(145deg,#fff8e1,#fff3cd); }
+    .hw-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.8vw; width:100%; }
+    .hw-card {
+      background:white; border-radius:18px; padding:14px 12px; text-align:center;
+      box-shadow:0 4px 16px rgba(0,0,0,0.08); animation:fadeUp 0.6s ease both; border-top:5px solid;
+    }
+    .hw-card:nth-child(1){border-color:#2e7d32;animation-delay:0.05s}
+    .hw-card:nth-child(2){border-color:#5d4037;animation-delay:0.1s}
+    .hw-card:nth-child(3){border-color:#1565c0;animation-delay:0.15s}
+    .hw-card:nth-child(4){border-color:#6a1b9a;animation-delay:0.2s}
+    .hw-card:nth-child(5){border-color:#ad1457;animation-delay:0.25s}
+    .hw-emoji { font-size:clamp(26px,3.8vw,44px); margin-bottom:6px; }
+    .hw-title { font-family:'Fredoka One',cursive; font-size:clamp(13px,1.7vw,19px); color:#222; margin-bottom:5px; }
+    .hw-desc { font-size:clamp(10px,1.2vw,13px); color:#555; line-height:1.5; font-weight:600; }
+
+    /* ════════════ SLIDE 20: CELEBRATION ════════════ */
+    #slide-20 { background:linear-gradient(160deg,#0f0c29 0%,#302b63 50%,#24243e 100%); overflow:hidden; }
+    .confetti-piece {
+      position:absolute; width:11px; height:11px; border-radius:2px;
+      animation:confetti-fall linear infinite; pointer-events:none;
+    }
+    .star-final { font-size:clamp(52px,9.5vw,110px); animation:bounceIn 0.8s ease both,float 3s ease-in-out 1s infinite; }
+    .final-title {
+      font-family:'Fredoka One',cursive; font-size:clamp(26px,5vw,62px);
+      color:#FFD700; text-align:center; text-shadow:0 0 30px rgba(255,215,0,0.5);
+      animation:fadeUp 0.8s ease 0.3s both;
+    }
+    .final-score {
+      background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.24);
+      border-radius:50px; padding:10px 32px;
+      font-family:'Fredoka One',cursive; font-size:clamp(16px,2.8vw,34px); color:white;
+      margin:2vh 0; animation:fadeUp 0.8s ease 0.5s both;
+    }
+    .recap-row {
+      display:flex; gap:2vw; justify-content:center; margin-top:1.5vh;
+      animation:fadeUp 0.8s ease 0.7s both;
+    }
+    .recap-pill {
+      border-radius:50px; padding:9px 20px; font-family:'Fredoka One',cursive;
+      font-size:clamp(12px,1.6vw,18px); color:white;
+    }
+    .recap-pill.bio   { background:linear-gradient(135deg,#66bb6a,#1b5e20); }
+    .recap-pill.earth { background:linear-gradient(135deg,#a1887f,#3e2723); }
+    .recap-pill.made  { background:linear-gradient(135deg,#64b5f6,#0d47a1); }
+
+    /* ════════════ PART HEADER SLIDES ════════════ */
+    .part-header-slide {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      background:linear-gradient(160deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+      text-align:center;
+    }
+    .part-header-badge {
+      font-family:'Fredoka One',cursive; letter-spacing:4px; text-transform:uppercase;
+      font-size:clamp(13px,1.7vw,20px); color:rgba(255,255,255,0.5);
+      margin-bottom:1vh; animation:fadeUp 0.6s ease both;
+    }
+    .part-header-number {
+      font-family:'Fredoka One',cursive; line-height:1;
+      font-size:clamp(70px,13vw,140px);
+      animation:bounceIn 0.7s ease 0.1s both;
+    }
+    .part-header-title {
+      font-family:'Fredoka One',cursive; color:white;
+      font-size:clamp(22px,4vw,52px);
+      margin:1.5vh 0 1vh; animation:fadeUp 0.7s ease 0.3s both;
+    }
+    .part-header-desc {
+      font-size:clamp(14px,1.7vw,20px); color:rgba(255,255,255,0.75);
+      max-width:68%; line-height:1.55; animation:fadeUp 0.7s ease 0.5s both;
+    }
+    .part-header-time {
+      margin-top:2.5vh; background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.22); border-radius:50px;
+      padding:8px 26px; font-family:'Fredoka One',cursive;
+      font-size:clamp(13px,1.5vw,18px); color:rgba(255,255,255,0.8);
+      animation:fadeUp 0.7s ease 0.6s both;
+    }
+    .part-header-icons {
+      font-size:clamp(28px,4.5vw,54px); margin-top:2vh; letter-spacing:14px;
+      animation:fadeUp 0.7s ease 0.7s both;
+    }
+    #slide-part1 .part-header-number { color:#81c784; text-shadow:0 0 40px rgba(129,199,132,0.4); }
+    #slide-part2 .part-header-number { color:#ffd740; text-shadow:0 0 40px rgba(255,215,64,0.4);  }
+    #slide-part3 .part-header-number { color:#64b5f6; text-shadow:0 0 40px rgba(100,181,246,0.4); }
+
+    /* ════════════ SESSION 1: CRITICAL THINKING ════════════ */
+    #slide-s1ct { background:linear-gradient(145deg,#0d2137,#1a3a52); }
+    .think-intro {
+      font-size:clamp(13px,1.6vw,18px); color:rgba(255,255,255,0.72);
+      text-align:center; margin-bottom:2.5vh; font-weight:700;
+    }
+    .think-grid { display:flex; flex-direction:column; gap:1.8vh; width:min(86vw,820px); }
+    .think-card {
+      background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.18);
+      border-radius:18px; padding:14px 22px; display:flex; align-items:center; gap:18px;
+      animation:fadeUp 0.6s ease both;
+    }
+    .think-card:nth-child(1){animation-delay:0.05s; border-left:5px solid #81c784;}
+    .think-card:nth-child(2){animation-delay:0.15s; border-left:5px solid #ffd740;}
+    .think-card:nth-child(3){animation-delay:0.25s; border-left:5px solid #64b5f6;}
+    .think-num {
+      font-family:'Fredoka One',cursive; font-size:clamp(22px,3.2vw,38px);
+      color:rgba(255,255,255,0.28); min-width:36px; text-align:center;
+    }
+    .think-q {
+      font-family:'Nunito',sans-serif; font-size:clamp(13px,1.6vw,18px);
+      color:white; font-weight:700; line-height:1.5;
+    }
+    .think-badge {
+      display:inline-block; background:#ffd740; color:#222; border-radius:50px;
+      padding:4px 14px; font-family:'Fredoka One',cursive; font-size:clamp(11px,1.3vw,14px);
+      margin-top:6px;
+    }
+
+    /* ════════════ SESSION 1: QUIZ ════════════ */
+    #slide-s1quiz { background:linear-gradient(135deg,#0a3318 0%,#1b5e20 100%); }
+
+    /* ════════════ SESSION 1: HOMEWORK ════════════ */
+    #slide-s1hw { background:linear-gradient(145deg,#e8f5e9,#f1f8e9); }
+
+    /* ════════════ SESSION 1: END ════════════ */
+    #slide-s1end { background:linear-gradient(160deg,#0a2010 0%,#1b4332 50%,#081c10 100%); }
+    #slide-s1end .part-header-number { color:#81c784; text-shadow:0 0 40px rgba(129,199,132,0.4); font-size:clamp(56px,10vw,110px); }
+    .s1end-checklist {
+      display:flex; gap:1.5vw; margin-top:2.5vh; animation:fadeUp 0.7s ease 0.5s both;
+    }
+    .s1end-pill {
+      background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.22);
+      border-radius:50px; padding:8px 22px;
+      font-family:'Fredoka One',cursive; font-size:clamp(12px,1.5vw,17px); color:rgba(255,255,255,0.85);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ SLIDE 1: TITLE ══════════════ -->
+<div class="slide active" id="slide-1">
+  <div class="bg-float" id="bg-float"></div>
+  <div class="t-main">The World Sorter<br>Academy!</div>
+  <div class="t-sub">Can you sort everything in the world into just 3 boxes? 🌍</div>
+  <div class="t-boxes">
+    <div class="t-box bio">🌿 Living / Biological</div>
+    <div class="t-box earth">🪨 Natural Earth</div>
+    <div class="t-box made">⚙️ Human-Made</div>
+  </div>
+</div>
+
+<!-- ══════════════ PART 1 HEADER ══════════════ -->
+<div class="slide part-header-slide" id="slide-part1">
+  <div class="part-header-badge">Part 1 of 3</div>
+  <div class="part-header-number">1</div>
+  <div class="part-header-title">Sort Everything!</div>
+  <div class="part-header-desc">Learn the 3 big categories that cover every single thing in the universe — then sort things yourself!</div>
+  <div class="part-header-time">⏱ About 30–50 minutes</div>
+  <div class="part-header-icons">🌿 🪨 ⚙️</div>
+</div>
+
+<!-- ══════════════ SLIDE 2: GOALS ══════════════ -->
+<div class="slide" id="slide-2">
+  <div class="slide-title">What Are We Going to Discover? 🔭</div>
+  <div class="goals-row">
+    <div class="goal-card">
+      <div class="goal-emoji">🗂️</div>
+      <div class="goal-label">Sort Everything!</div>
+      <div class="goal-desc">Learn the 3 categories that cover every single thing in the whole universe</div>
+    </div>
+    <div class="goal-card">
+      <div class="goal-emoji">🔍</div>
+      <div class="goal-label">Spot Living Things</div>
+      <div class="goal-desc">Discover 4 secret clues that scientists use to recognise living things</div>
+    </div>
+    <div class="goal-card">
+      <div class="goal-emoji">⚙️</div>
+      <div class="goal-label">What is Technology?</div>
+      <div class="goal-desc">Find out how humans AND animals both "make things" — and how they're different</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 3: THE 3 CATEGORIES ══════════════ -->
+<div class="slide" id="slide-3">
+  <div class="slide-title dark">🌍 The 3 Categories of Everything!</div>
+  <div class="cat-row">
+    <div class="cat-card bio">
+      <div class="cat-big">🌿</div>
+      <div class="cat-name">LIVING / BIOLOGICAL</div>
+      <div class="cat-rule">Alive, once-alive, part of a living thing, or made BY a living thing</div>
+      <div class="cat-ex">🐕 🌳 🦋 🍄 🦴 🍯</div>
+      <div class="cat-includes">Includes: animals, plants, insects, fungi, shells, feathers, honey, spider webs, wood!</div>
+    </div>
+    <div class="cat-card earth">
+      <div class="cat-big">🪨</div>
+      <div class="cat-name">NATURAL EARTH</div>
+      <div class="cat-rule">Non-living, not made by humans or living things — just exists in nature</div>
+      <div class="cat-ex">🪨 💧 🏖️ 💨 🌊 ⛰️</div>
+      <div class="cat-includes">Includes: rocks, soil, sand, clay, water, air — and more!</div>
+    </div>
+    <div class="cat-card made">
+      <div class="cat-big">⚙️</div>
+      <div class="cat-name">HUMAN-MADE</div>
+      <div class="cat-rule">Shaped, processed, or built by humans — always starting from natural materials</div>
+      <div class="cat-ex">🪑 📱 🧴 🔩 📄 🪟</div>
+      <div class="cat-includes">Includes: furniture, electronics, plastic, metals, paper, glass!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 4: SORT IT! GAME ══════════════ -->
+<div class="slide" id="slide-4">
+  <div class="slide-title">🎮 Sort It! Drag each item to the right box</div>
+  <div class="game-score-bar">
+    Score: <span class="game-score-val" id="game-score">0</span> / <span id="game-total">12</span>
+    <button class="game-reset-btn" onclick="resetGame()">🔄 Reset</button>
+  </div>
+  <div id="items-bank"></div>
+  <div class="drop-zones">
+    <div class="drop-zone" data-cat="bio" id="zone-bio">
+      <div class="drop-zone-title">🌿 LIVING / BIOLOGICAL</div>
+      <div class="drop-zone-items" id="zone-bio-items"></div>
+    </div>
+    <div class="drop-zone" data-cat="earth" id="zone-earth">
+      <div class="drop-zone-title">🪨 NATURAL EARTH</div>
+      <div class="drop-zone-items" id="zone-earth-items"></div>
+    </div>
+    <div class="drop-zone" data-cat="made" id="zone-made">
+      <div class="drop-zone-title">⚙️ HUMAN-MADE</div>
+      <div class="drop-zone-items" id="zone-made-items"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 5: LIVING/BIOLOGICAL DEEP DIVE ══════════════ -->
+<div class="slide" id="slide-5">
+  <div class="slide-title dark">🌿 What Counts as "Biological"?</div>
+  <div class="info-layout">
+    <div class="info-left">
+      <div class="big-icon-circle bio-circle">🌿</div>
+      <div class="def-box bio-def">
+        <strong>"Biological"</strong> is a science word that means anything connected to living things.
+        It includes things that are <strong>alive right now</strong>, things that <strong>were once alive</strong>,
+        <strong>parts</strong> of living things, or things <strong>made by</strong> living things!
+      </div>
+      <div class="fun-fact-box bio-fact" style="margin-top:12px;">
+        🍬 Did you know? Sugar comes from sugarcane — a plant! So sugar is <strong>biological</strong> even though it doesn't look alive.
+        Same with honey, silk, and even coal (ancient plants)!
+      </div>
+    </div>
+    <div class="info-right">
+      <div class="example-grid">
+        <div class="example-item bio-ex" style="animation-delay:0.05s"><span class="ex-emoji">🐕</span>Dog (alive)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.1s"><span class="ex-emoji">🌸</span>Flower (alive)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.15s"><span class="ex-emoji">🍂</span>Dead leaf (once alive)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.2s"><span class="ex-emoji">🦴</span>Bone (part of animal)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.25s"><span class="ex-emoji">🐚</span>Shell (part of mollusc)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.3s"><span class="ex-emoji">🕸️</span>Spider web (made by spider)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.35s"><span class="ex-emoji">🍯</span>Honey (made by bees)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.4s"><span class="ex-emoji">🪵</span>Wood (from a tree)</div>
+        <div class="example-item bio-ex" style="animation-delay:0.45s"><span class="ex-emoji">🥚</span>Egg (made by a hen)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 6: TRICKY CASES ══════════════ -->
+<div class="slide" id="slide-6">
+  <div class="slide-title dark">🤔 Tricky Cases — Think Before You Click!</div>
+  <div style="color:#555;font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:2vh;text-align:center;">
+    Which category does each one belong to? Click to find out! 👇
+  </div>
+  <div class="tricky-grid">
+    <div class="tricky-card bio-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🍞</div>
+        <div class="tricky-name">Bread</div>
+        <div class="tricky-q">It's cooked in a factory... so is it human-made?</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-bio">🌿 BIOLOGICAL</span><br>Bread is made from wheat (a plant) and yeast (a living fungus). All food comes from living things — even processed food!</div>
+    </div>
+    <div class="tricky-card made-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🥄</div>
+        <div class="tricky-name">Wooden Spoon</div>
+        <div class="tricky-q">It came from a tree... but a human shaped it!</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-made">⚙️ HUMAN-MADE</span><br>The raw material (wood) is biological, but a human deliberately shaped it. We can say: "The raw material was biological, but the spoon is human-made."</div>
+    </div>
+    <div class="tricky-card bio-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🪶</div>
+        <div class="tricky-name">A Feather</div>
+        <div class="tricky-q">It fell off a bird... is it still biological?</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-bio">🌿 BIOLOGICAL</span><br>Yes! A feather is a part of a living bird. Even if it fell off, it grew from a living thing. Parts and products of living things are always biological.</div>
+    </div>
+    <div class="tricky-card made-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🧴</div>
+        <div class="tricky-name">Plastic Bottle</div>
+        <div class="tricky-q">Plastic comes from oil underground... which category?</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-made">⚙️ HUMAN-MADE</span><br>The raw material (crude oil) is a natural Earth resource, but humans used technology to turn it into plastic. Without human processing, oil stays underground!</div>
+    </div>
+    <div class="tricky-card bio-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🐚</div>
+        <div class="tricky-name">Seashell</div>
+        <div class="tricky-q">The animal is long gone... still biological?</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-bio">🌿 BIOLOGICAL</span><br>Absolutely! A seashell was built by a mollusc (a living animal). It's a product of a living thing — so it's biological, even millions of years later!</div>
+    </div>
+    <div class="tricky-card made-card" onclick="flipTricky(this)">
+      <div class="tricky-front">
+        <div class="tricky-emoji">🪟</div>
+        <div class="tricky-name">Glass Window</div>
+        <div class="tricky-q">Glass comes from sand... which category is it?</div>
+      </div>
+      <div class="tricky-answer"><span class="tricky-badge badge-made">⚙️ HUMAN-MADE</span><br>Sand is a natural Earth material, but humans melt it at very high temperatures to make glass. The raw material is natural Earth; the finished glass is human-made!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 7: NATURAL EARTH ══════════════ -->
+<div class="slide" id="slide-7">
+  <div class="slide-title dark">🪨 Natural Earth — It's Everywhere!</div>
+  <div class="info-layout">
+    <div class="info-left">
+      <div class="big-icon-circle earth-circle">🪨</div>
+      <div class="def-box earth-def">
+        Natural Earth things exist all on their own — <strong>no living thing made them</strong>, and
+        <strong>no human made them</strong>. They've been here since long before humans existed!
+      </div>
+      <div class="fun-fact-box earth-fact" style="margin-top:12px;">
+        💧 Air and water are the MOST IMPORTANT natural Earth things — without them, NO living thing could survive!
+        Yet kids often forget to list them. Don't forget: water is a liquid, air is a gas — and both are natural Earth!
+      </div>
+    </div>
+    <div class="info-right">
+      <div style="font-family:'Fredoka One',cursive;font-size:clamp(14px,1.8vw,20px);color:#5d4037;margin-bottom:10px;">Examples:</div>
+      <div class="example-grid">
+        <div class="example-item earth-ex" style="animation-delay:0.05s"><span class="ex-emoji">🪨</span>Rocks</div>
+        <div class="example-item earth-ex" style="animation-delay:0.1s"><span class="ex-emoji">🏖️</span>Sand</div>
+        <div class="example-item earth-ex" style="animation-delay:0.15s"><span class="ex-emoji">🌍</span>Soil/Clay</div>
+        <div class="example-item earth-ex" style="animation-delay:0.2s"><span class="ex-emoji">💧</span>Water</div>
+        <div class="example-item earth-ex" style="animation-delay:0.25s"><span class="ex-emoji">💨</span>Air</div>
+        <div class="example-item earth-ex" style="animation-delay:0.3s"><span class="ex-emoji">⛏️</span>Minerals/Ores</div>
+      </div>
+      <div style="background:rgba(93,64,55,0.1);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:clamp(11px,1.3vw,15px);color:#3e2723;font-weight:700;line-height:1.55;">
+        🤔 <strong>Think about it:</strong> What would Earth be like without water?
+        No rain, no rivers, no oceans, no snow — and nothing could live!
+        What about without air? Could you breathe? Could plants grow?
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 8: HUMAN-MADE + RAW MATERIALS ══════════════ -->
+<div class="slide" id="slide-8">
+  <div class="slide-title dark">⚙️ Human-Made Things &amp; Raw Materials</div>
+  <div class="info-layout">
+    <div class="info-left">
+      <div class="big-icon-circle made-circle">⚙️</div>
+      <div class="def-box made-def">
+        Here is the <strong>BIG secret</strong>: humans make NOTHING starting from nothing.
+        Every single human-made thing starts from either a <strong>biological</strong> raw material
+        OR a <strong>natural Earth</strong> raw material!
+      </div>
+      <div class="fun-fact-box made-fact" style="margin-top:12px;">
+        ♻️ <strong>Conservation!</strong> All raw materials are limited — they cost money and take energy to collect.
+        The golden rule: "Do not waste material!" Always use as little as you need.
+      </div>
+    </div>
+    <div class="info-right">
+      <div style="font-family:'Fredoka One',cursive;font-size:clamp(14px,1.8vw,20px);color:#1565c0;margin-bottom:8px;">Raw Material Trails:</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="example-item made-ex" style="animation-delay:0.05s;text-align:left;padding:8px 12px;">📄 Paper → comes from <strong>trees</strong> (biological)</div>
+        <div class="example-item made-ex" style="animation-delay:0.1s;text-align:left;padding:8px 12px;">🧴 Plastic → comes from <strong>crude oil</strong> (natural Earth)</div>
+        <div class="example-item made-ex" style="animation-delay:0.15s;text-align:left;padding:8px 12px;">🔩 Metal → comes from <strong>mineral ores</strong> (natural Earth)</div>
+        <div class="example-item made-ex" style="animation-delay:0.2s;text-align:left;padding:8px 12px;">🪟 Glass → comes from <strong>sand</strong> (natural Earth)</div>
+        <div class="example-item made-ex" style="animation-delay:0.25s;text-align:left;padding:8px 12px;">🍬 Sugar → comes from <strong>sugarcane</strong> (biological)</div>
+        <div class="example-item made-ex" style="animation-delay:0.3s;text-align:left;padding:8px 12px;">🪑 Wooden chair → comes from <strong>trees</strong> (biological)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 9: RAW MATERIALS MATCH GAME ══════════════ -->
+<div class="slide" id="slide-9">
+  <div class="slide-title">🎮 Trace It Back! Where did it come from?</div>
+  <div style="color:rgba(255,255,255,0.72);font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:2vh;text-align:center;">
+    Pick the correct raw material source for each item!
+  </div>
+  <div class="raw-grid" id="raw-grid"></div>
+  <div style="color:rgba(255,255,255,0.6);font-size:clamp(11px,1.3vw,15px);margin-top:1.5vh;text-align:center;">
+    ⭐ Score: <span id="raw-score" style="color:#ffd740;font-weight:800;">0</span> / 6
+  </div>
+</div>
+
+<!-- ══════════════ SESSION 1: CRITICAL THINKING ══════════════ -->
+<div class="slide" id="slide-s1ct">
+  <div class="slide-title" style="color:white;">🤔 Think It Through — Discussion Questions</div>
+  <div class="think-intro">There's no single right answer — think out loud and explain your reasoning! 💬</div>
+  <div class="think-grid">
+    <div class="think-card">
+      <div class="think-num">1</div>
+      <div>
+        <div class="think-q">You find a piece of coral on the beach. Is it biological, natural Earth, or human-made? Coral is built by tiny living creatures over thousands of years — but it's now a hard rock-like object lying in the sand.</div>
+        <span class="think-badge">💡 What's your evidence?</span>
+      </div>
+    </div>
+    <div class="think-card">
+      <div class="think-num">2</div>
+      <div>
+        <div class="think-q">A loaf of bread — which category is it? Now trace it back: bread → flour → wheat (a plant). Does knowing where it came from change your answer? Can something change categories when it gets processed?</div>
+        <span class="think-badge">💡 Does processing change the category?</span>
+      </div>
+    </div>
+    <div class="think-card">
+      <div class="think-num">3</div>
+      <div>
+        <div class="think-q">A paperback book — what category? The paper comes from trees (biological), the ink from chemicals (could be natural Earth or made), the glue from... what? Does it matter that it's made of MOSTLY biological materials?</div>
+        <span class="think-badge">💡 What decides the category — origin or process?</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SESSION 1: QUIZ ══════════════ -->
+<div class="slide" id="slide-s1quiz">
+  <div class="slide-title" style="color:white;">🎯 Session 1 Quiz!</div>
+  <div class="quiz-score-badge" id="s1-score-badge">⭐ <span id="s1-score-display">0</span> / 5</div>
+  <div class="quiz-progress" id="s1-progress"></div>
+  <div class="quiz-card">
+    <div class="q-number" id="s1-qnum">QUESTION 1 OF 5</div>
+    <div class="q-text" id="s1-qtext"></div>
+    <div class="q-options" id="s1-opts"></div>
+    <div class="q-feedback" id="s1-feedback"></div>
+    <button class="q-next-btn" id="s1-next-btn" onclick="s1NextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<!-- ══════════════ SESSION 1: HOMEWORK ══════════════ -->
+<div class="slide" id="slide-s1hw">
+  <div class="slide-title dark">🏠 Session 1 Homework: World Sorter in the Wild!</div>
+  <div style="color:#555;font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:1.8vh;text-align:center;">
+    Bring your answers back next session — ready to share! 📋
+  </div>
+  <div class="hw-grid">
+    <div class="hw-card">
+      <div class="hw-emoji">🏠</div>
+      <div class="hw-title">Room Safari</div>
+      <div class="hw-desc">Walk around your home and find 3 things from EACH category (9 things total). Draw them in 3 columns and label which category each belongs to. Can you find any tricky borderline ones?</div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-emoji">🛒</div>
+      <div class="hw-title">Supermarket Detective</div>
+      <div class="hw-desc">Next time you're at a shop, pick 5 items and trace each one back to its RAW MATERIAL. Is the raw material biological or natural Earth? Write it down as a chain: Item → Raw material → Category.</div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-emoji">🤔</div>
+      <div class="hw-title">The Tricky One</div>
+      <div class="hw-desc">Find ONE item at home or outside that feels genuinely hard to classify. Write down: (1) What is it? (2) Why is it tricky? (3) Which category you finally chose, and why. Bring it to discuss!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SESSION 1: END ══════════════ -->
+<div class="slide part-header-slide" id="slide-s1end">
+  <div class="part-header-badge">Session 1 Complete!</div>
+  <div class="part-header-number">🎉</div>
+  <div class="part-header-title">Great Work Today!</div>
+  <div class="part-header-desc">You've learned the 3 big categories, sorted like a scientist, and discovered where everything comes from. Don't forget your homework!</div>
+  <div class="s1end-checklist">
+    <div class="s1end-pill">🏠 Room Safari</div>
+    <div class="s1end-pill">🛒 Supermarket Detective</div>
+    <div class="s1end-pill">🤔 The Tricky One</div>
+  </div>
+  <div class="part-header-time" style="margin-top:3vh;">👋 See you next time for Parts 2 &amp; 3!</div>
+</div>
+
+<!-- ══════════════ PART 2 HEADER ══════════════ -->
+<div class="slide part-header-slide" id="slide-part2">
+  <div class="part-header-badge">Part 2 of 3</div>
+  <div class="part-header-number">2</div>
+  <div class="part-header-title">What Makes Something Alive?</div>
+  <div class="part-header-desc">Discover 4 secret clues that scientists use to recognise living things — even the tricky ones!</div>
+  <div class="part-header-time">⏱ About 15–25 minutes</div>
+  <div class="part-header-icons">🔍 🌿 🧬</div>
+</div>
+
+<!-- ══════════════ SLIDE 10: VIDEO 1 ══════════════ -->
+<div class="slide" id="slide-10">
+  <div class="slide-title">🎬 Watch: Living vs Non-living Things!</div>
+  <div class="video-wrapper">
+    <iframe
+      src="https://www.youtube.com/embed/lEev9_wixwo?rel=0&modestbranding=1"
+      title="Living and Non-living Things for Kids"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+  <div class="video-note">Can't see the video? Watch it directly here:</div>
+  <a class="yt-link" href="https://www.youtube.com/watch?v=lEev9_wixwo" target="_blank">▶ https://www.youtube.com/watch?v=lEev9_wixwo</a>
+</div>
+
+<!-- ══════════════ SLIDE 11: 4 CLUES TO SPOT LIVING THINGS ══════════════ -->
+<div class="slide" id="slide-11">
+  <div class="slide-title dark">🔍 4 Clues to Spot a Living Thing!</div>
+  <div style="color:#555;font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:2vh;text-align:center;">
+    Scientists look for these 4 things — no need to wait and see if it grows!
+  </div>
+  <div class="clues-grid">
+    <div class="clue-card">
+      <div class="clue-icon">↕️</div>
+      <div class="clue-body">
+        <div class="clue-letter">CLUE A</div>
+        <div class="clue-title">Orientation</div>
+        <div class="clue-desc">Living things have a clear <strong>top and bottom</strong>, a <strong>front and back</strong>. A dog has a head end and a tail end. A flower has roots at the bottom and petals at the top.</div>
+        <div class="clue-example">🪨 Contrast: a stone has no particular "right side up" — turn it any way!</div>
+      </div>
+    </div>
+    <div class="clue-card">
+      <div class="clue-icon">🦋</div>
+      <div class="clue-body">
+        <div class="clue-letter">CLUE B</div>
+        <div class="clue-title">Symmetry</div>
+        <div class="clue-desc">Living things have a <strong>matching left and right side</strong> (bilateral) like your own body, or identical parts in a circle (radial) like a starfish or a sunflower.</div>
+        <div class="clue-example">🪨 Contrast: stones and soil rarely show this organised symmetry.</div>
+      </div>
+    </div>
+    <div class="clue-card">
+      <div class="clue-icon">🔬</div>
+      <div class="clue-body">
+        <div class="clue-letter">CLUE C</div>
+        <div class="clue-title">Fine Structure &amp; Detail</div>
+        <div class="clue-desc">Look closely — living things show <strong>intricate, repeating patterns</strong>: leaf veins, fish scales, feather barbs, the segments of a worm. Even a magnifying glass reveals this beauty!</div>
+        <div class="clue-example">🔩 Contrast: plastic or metal looks smooth and uniform under magnification.</div>
+      </div>
+    </div>
+    <div class="clue-card">
+      <div class="clue-icon">💔</div>
+      <div class="clue-body">
+        <div class="clue-letter">CLUE D</div>
+        <div class="clue-title">Tenuous Quality</div>
+        <div class="clue-desc">Living things need <strong>food, water, and the right conditions</strong> — or they die. They are fragile in a way that rocks and chairs are not. Life is always one step away from ending.</div>
+        <div class="clue-example">🪑 Contrast: a chair doesn't need food or water to "stay alive"!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 12: REAL OR FAKE? GAME ══════════════ -->
+<div class="slide" id="slide-12">
+  <div class="slide-title">🌸 Real or Fake? Use Your 4 Clues!</div>
+  <div class="orf-score-bar">
+    ⭐ Score: <span id="orf-score-display">0</span> / 6
+  </div>
+  <div class="orf-grid" id="orf-grid"></div>
+</div>
+
+<!-- ══════════════ PART 3 HEADER ══════════════ -->
+<div class="slide part-header-slide" id="slide-part3">
+  <div class="part-header-badge">Part 3 of 3</div>
+  <div class="part-header-number">3</div>
+  <div class="part-header-title">Technology vs Living Systems</div>
+  <div class="part-header-desc">Find out how humans AND animals both "build things" — and what makes living systems totally different from machines!</div>
+  <div class="part-header-time">⏱ About 40–50 minutes</div>
+  <div class="part-header-icons">⚙️ 🦫 🧠</div>
+</div>
+
+<!-- ══════════════ SLIDE 13: WHAT IS TECHNOLOGY? ══════════════ -->
+<div class="slide" id="slide-13">
+  <div class="slide-title dark">⚙️ What IS Technology, Anyway?</div>
+  <div class="tech-steps">
+    <div class="tech-step" style="animation-delay:0.05s">
+      <div class="tech-step-emoji">🌲</div>
+      <div class="tech-step-label">Find the raw material</div>
+    </div>
+    <div class="tech-arrow">→</div>
+    <div class="tech-step" style="animation-delay:0.1s">
+      <div class="tech-step-emoji">🪚</div>
+      <div class="tech-step-label">Cut &amp; shape it</div>
+    </div>
+    <div class="tech-arrow">→</div>
+    <div class="tech-step" style="animation-delay:0.15s">
+      <div class="tech-step-emoji">🏭</div>
+      <div class="tech-step-label">Process &amp; make parts</div>
+    </div>
+    <div class="tech-arrow">→</div>
+    <div class="tech-step" style="animation-delay:0.2s">
+      <div class="tech-step-emoji">🔧</div>
+      <div class="tech-step-label">Assemble</div>
+    </div>
+    <div class="tech-arrow">→</div>
+    <div class="tech-step" style="animation-delay:0.25s">
+      <div class="tech-step-emoji">🚚</div>
+      <div class="tech-step-label">Deliver to you!</div>
+    </div>
+  </div>
+  <div class="tech-example-box">
+    🥫 Even a tin of baked beans involves DOZENS of technologies:<br>
+    farming the beans → making the can → cooking → sealing → labelling → trucking to the shop!<br>
+    <strong>Technology = EVERY single step from raw material to finished product.</strong>
+  </div>
+  <div class="tech-future">
+    💭 <strong>Big question:</strong> What technology would YOU like to invent?
+    A machine that cleans your room? A flying bicycle? Something nobody has ever thought of?
+    All new inventions start from natural or biological raw materials — and a great idea! 🚀
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 14: ANIMAL BUILDERS ══════════════ -->
+<div class="slide" id="slide-14">
+  <div class="slide-title dark">🏗️ Do Animals Use Technology Too?</div>
+  <div style="color:#555;font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:1.5vh;text-align:center;">
+    Animals also build things from raw materials they find in nature. Are they engineers? 🤔
+  </div>
+  <div class="builders-grid">
+    <div class="builder-card">
+      <div class="builder-emoji">🐦</div>
+      <div class="builder-name">Bird Nest</div>
+      <div class="builder-desc">Birds weave twigs, grass &amp; mud into a carefully shaped home for their eggs</div>
+    </div>
+    <div class="builder-card">
+      <div class="builder-emoji">🐝</div>
+      <div class="builder-name">Beehive</div>
+      <div class="builder-desc">Bees make perfect hexagonal wax cells — the strongest shape for storing honey &amp; eggs</div>
+    </div>
+    <div class="builder-card">
+      <div class="builder-emoji">🦫</div>
+      <div class="builder-name">Beaver Dam</div>
+      <div class="builder-desc">Beavers fell trees and stack logs &amp; mud to dam rivers and create their own lake!</div>
+    </div>
+    <div class="builder-card">
+      <div class="builder-emoji">🐜</div>
+      <div class="builder-name">Termite Mound</div>
+      <div class="builder-desc">Termites build towers taller than a person, with their own air conditioning system inside!</div>
+    </div>
+    <div class="builder-card">
+      <div class="builder-emoji">🕷️</div>
+      <div class="builder-name">Spider Web</div>
+      <div class="builder-desc">Spiders spin silk from their own bodies into a perfect geometric trap for catching insects</div>
+    </div>
+  </div>
+  <div class="vs-box">
+    🤔 <strong>Human technology vs Animal building:</strong> Animals follow <em>instinct</em> — they don't sit down and draw plans!
+    Humans use <em>conscious thought</em>, invent new ideas, and improve designs over time.
+    But both are amazing examples of using raw materials to make something useful!
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 15: VIDEO 2 — ANIMAL BUILDERS ══════════════ -->
+<div class="slide" id="slide-15">
+  <div class="slide-title">🎬 Watch: Amazing Animal Builders!</div>
+  <div class="video-wrapper">
+    <iframe
+      src="https://www.youtube.com/embed/gGwlSEtNqAs?rel=0&modestbranding=1"
+      title="Amazing Animal Architecture"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+  <div class="video-note">Can't see the video? Watch it directly here:</div>
+  <a class="yt-link" href="https://www.youtube.com/watch?v=gGwlSEtNqAs" target="_blank">▶ https://www.youtube.com/watch?v=gGwlSEtNqAs</a>
+</div>
+
+<!-- ══════════════ SLIDE 16: YOUR BODY'S TECHNOLOGY + VELCRO ══════════════ -->
+<div class="slide" id="slide-16">
+  <div class="slide-title">🌟 Nature's Most Amazing Technology — Your Body!</div>
+  <div class="body-tech-row">
+    <div class="body-tech-card">
+      <div class="btc-emoji">🍎</div>
+      <div class="btc-title">Takes In Raw Materials</div>
+      <div class="btc-desc">You eat food, drink water, and breathe air — these are your "raw materials" from biological and natural Earth sources</div>
+    </div>
+    <div class="body-tech-card">
+      <div class="btc-emoji">⚡</div>
+      <div class="btc-title">Processes Them</div>
+      <div class="btc-desc">Your body runs billions of chemical reactions every second, turning food into energy, bone, muscle, blood, and new cells!</div>
+    </div>
+    <div class="body-tech-card">
+      <div class="btc-emoji">💪</div>
+      <div class="btc-title">Builds &amp; Repairs Itself</div>
+      <div class="btc-desc">If you cut your finger, your body fixes itself! No factory on Earth can do what your body does automatically every single day</div>
+    </div>
+  </div>
+  <div style="color:rgba(255,255,255,0.75);font-size:clamp(12px,1.5vw,17px);font-weight:600;text-align:center;margin-bottom:1.5vh;">
+    🤯 If scientists could build a machine that turns apples, water, and air into a living human — that would be the greatest technology ever invented!
+  </div>
+  <div class="velcro-box">
+    🌱 <strong>Velcro was invented by copying nature!</strong> In 1941, an engineer noticed that burdock burrs stuck to his dog's fur.
+    Under a microscope, he saw tiny hooks — and invented Velcro! This is called <strong>biomimicry</strong>:
+    copying living things to invent new technologies. What other inventions might be hiding in nature, waiting to be discovered? 🔎
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 17: STORIES vs REALITY ══════════════ -->
+<div class="slide" id="slide-17">
+  <div class="slide-title">📚 Stories vs Reality — What's Real?</div>
+  <div style="color:rgba(255,255,255,0.72);font-size:clamp(12px,1.5vw,17px);font-weight:600;margin-bottom:2vh;text-align:center;">
+    Think first, then click Reveal! 👇
+  </div>
+  <div class="svr-grid">
+    <div class="svr-card" id="svr-0">
+      <div class="svr-top">
+        <span class="svr-emoji">🧸</span>
+        <div class="svr-q">Can a teddy bear really think and feel lonely?</div>
+      </div>
+      <button class="svr-btn" onclick="revealSvr(0)">🔍 What does science say?</button>
+      <div class="svr-answer" id="svr-ans-0">
+        In stories, yes! In reality — no. A teddy bear has no brain, no cells, no biological processes. It cannot feel anything.
+        We can still love our toys — but it's important to know the difference between a great story and what's actually real!
+      </div>
+    </div>
+    <div class="svr-card" id="svr-1">
+      <div class="svr-top">
+        <span class="svr-emoji">🌳</span>
+        <div class="svr-q">Do trees "feel pain" when you break a branch?</div>
+      </div>
+      <button class="svr-btn" onclick="revealSvr(1)">🔍 What does science say?</button>
+      <div class="svr-answer" id="svr-ans-1">
+        Trees don't have a brain or nervous system like animals do, so they don't "feel pain" the way you do.
+        However, trees DO respond to damage — they can release chemicals and seal wounds.
+        It's not pain, but it IS a real biological response worth studying!
+      </div>
+    </div>
+    <div class="svr-card" id="svr-2">
+      <div class="svr-top">
+        <span class="svr-emoji">🪨</span>
+        <div class="svr-q">In stories, rocks sometimes talk. Can a real rock talk?</div>
+      </div>
+      <button class="svr-btn" onclick="revealSvr(2)">🔍 What does science say?</button>
+      <div class="svr-answer" id="svr-ans-2">
+        Absolutely not! A rock is a natural Earth material with no brain, no cells, no metabolism. It cannot talk, think, or have feelings — ever.
+        Stories make rocks talk for fun, but a good scientist always knows that's imagination, not observation!
+      </div>
+    </div>
+    <div class="svr-card" id="svr-3">
+      <div class="svr-top">
+        <span class="svr-emoji">🐝</span>
+        <div class="svr-q">Bees "know" how to build perfect hexagons. Do they study maths?</div>
+      </div>
+      <button class="svr-btn" onclick="revealSvr(3)">🔍 What does science say?</button>
+      <div class="svr-answer" id="svr-ans-3">
+        Bees don't study maths — they follow instinct programmed by millions of years of evolution!
+        Their behaviour is completely automatic. The hexagon shape emerges naturally from the physics of how wax hardens.
+        Amazing — but not maths class! 🐝
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 18: QUIZ ══════════════ -->
+<div class="slide" id="slide-18">
+  <div class="slide-title">🎯 Quiz Time!</div>
+  <div class="quiz-score-badge">⭐ <span id="quiz-score-display">0</span> / 10</div>
+  <div class="quiz-progress" id="quiz-progress"></div>
+  <div class="quiz-card">
+    <div class="q-number" id="q-number">QUESTION 1 OF 10</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-options" id="q-options"></div>
+    <div class="q-feedback" id="q-feedback"></div>
+    <button class="q-next-btn" id="q-next-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 19: SESSION 2 HOMEWORK ══════════════ -->
+<div class="slide" id="slide-19">
+  <div class="slide-title dark">🏠 Session 2 Homework: Biologist &amp; Inventor!</div>
+  <div style="color:#555;font-size:clamp(12px,1.5vw,16px);font-weight:700;margin-bottom:1.8vh;text-align:center;">
+    Use your new knowledge of living things and technology — bring your work back to share! 🔬
+  </div>
+  <div class="hw-grid">
+    <div class="hw-card">
+      <div class="hw-emoji">🔍</div>
+      <div class="hw-title">4-Clue Spotter</div>
+      <div class="hw-desc">Find a plant or small creature in your garden or a park. Use all 4 clues (orientation, symmetry, fine structure, tenuous quality) to confirm it's biological. Draw it and label each clue you can spot!</div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-emoji">🦫</div>
+      <div class="hw-title">Animal Engineer Report</div>
+      <div class="hw-desc">Pick ONE animal builder (bird, beaver, bee, termite, or spider). Find out how it builds. Draw its structure and write: (1) What raw materials does it use? (2) Is this technology? (3) How is it different from human technology?</div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-emoji">💡</div>
+      <div class="hw-title">My Biomimicry Idea</div>
+      <div class="hw-desc">Look closely at any plant or animal — does it do something special? Could that inspire a human invention? Draw and name your biomimicry invention and explain exactly what nature feature you copied and why!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 20: CELEBRATION ══════════════ -->
+<div class="slide" id="slide-20">
+  <div id="confetti-container"></div>
+  <div class="star-final">🏅</div>
+  <div class="final-title">You're a World Sorter!</div>
+  <div class="final-score" id="final-score-text">Score: — / 10</div>
+  <div class="recap-row">
+    <div class="recap-pill bio">🌿 Living/Biological</div>
+    <div class="recap-pill earth">🪨 Natural Earth</div>
+    <div class="recap-pill made">⚙️ Human-Made</div>
+  </div>
+  <div style="color:rgba(255,255,255,0.72);font-size:clamp(13px,1.6vw,18px);margin-top:2vh;font-weight:600;animation:fadeUp 0.8s ease 1s both;text-align:center;">
+    Everything in the universe fits into these 3 categories —<br>
+    and <strong style="color:#FFD700;">everything human-made always starts from nature!</strong> 🌍
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<button class="nav-arrow" id="prev-btn" onclick="changeSlide(-1)">&#8592;</button>
+<button class="nav-arrow" id="next-btn" onclick="changeSlide(1)">&#8594;</button>
+<div class="dots" id="dots"></div>
+
+<script>
+/* ════════════════════════════ NAVIGATION ════════════════════════════ */
+const TOTAL_SLIDES = 27;
+let current = 0;
+
+function showSlide(n) {
+  const slides = document.querySelectorAll('.slide');
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(n, TOTAL_SLIDES - 1));
+  slides[current].classList.add('active');
+  updateDots(); updateArrows();
+  onSlideEnter(current);
+}
+function changeSlide(dir) { showSlide(current + dir); }
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === current));
+}
+function updateArrows() {
+  document.getElementById('prev-btn').disabled = (current === 0);
+  document.getElementById('next-btn').disabled = (current === TOTAL_SLIDES - 1);
+}
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < TOTAL_SLIDES; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => showSlide(i);
+  dotsEl.appendChild(d);
+}
+document.addEventListener('keydown', e => {
+  if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); changeSlide(1); }
+  if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); changeSlide(-1); }
+});
+updateArrows();
+
+/* ════════════════════════════ SLIDE 1: BG FLOAT ════════════════════════════ */
+(function buildBg() {
+  const bg = document.getElementById('bg-float');
+  const items = ['🌿','🪨','⚙️','🌸','💧','🦋','🔩','🍃','💎','🌊'];
+  const cols  = ['4caf50','8d6e63','42a5f5','ffd740','ff8a65','ce93d8'];
+  for (let i = 0; i < 22; i++) {
+    const d = document.createElement('div');
+    d.className = 'bg-dot';
+    const sz = 12 + Math.random() * 26;
+    d.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;
+      background:#${cols[Math.floor(Math.random()*cols.length)]};
+      animation-duration:${7+Math.random()*11}s;animation-delay:${-Math.random()*14}s;`;
+    bg.appendChild(d);
+  }
+})();
+
+/* ════════════════════════════ SLIDE 4: SORTING GAME ════════════════════════════ */
+const GAME_ITEMS = [
+  { id:'flower',  label:'🌸 Flower',        cat:'bio'   },
+  { id:'rock',    label:'🪨 Rock',           cat:'earth' },
+  { id:'chair',   label:'🪑 Chair',          cat:'made'  },
+  { id:'honey',   label:'🍯 Honey',          cat:'bio'   },
+  { id:'water',   label:'💧 Water',          cat:'earth' },
+  { id:'phone',   label:'📱 Phone',          cat:'made'  },
+  { id:'bone',    label:'🦴 Bone',           cat:'bio'   },
+  { id:'sand',    label:'🏖️ Sand',           cat:'earth' },
+  { id:'plank',   label:'🪵 Wooden plank',   cat:'made'  },
+  { id:'air',     label:'💨 Air',            cat:'earth' },
+  { id:'plastic', label:'🧴 Plastic bottle', cat:'made'  },
+  { id:'web',     label:'🕸️ Spider web',     cat:'bio'   },
+];
+let gameScore = 0, dragItem = null;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function buildGame() {
+  gameScore = 0;
+  document.getElementById('game-score').textContent = '0';
+  const bank = document.getElementById('items-bank');
+  bank.innerHTML = '';
+  ['bio','earth','made'].forEach(c => { document.getElementById('zone-'+c+'-items').innerHTML = ''; });
+  shuffle(GAME_ITEMS).forEach((item, idx) => {
+    const el = document.createElement('div');
+    el.className = 'drag-item'; el.textContent = item.label;
+    el.dataset.id = item.id; el.dataset.cat = item.cat;
+    el.style.animationDelay = (idx*0.06)+'s';
+    el.setAttribute('draggable', true);
+    el.addEventListener('dragstart', e => { dragItem = item; el.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    // touch
+    let ti = null;
+    el.addEventListener('touchstart', e => { ti = item; el.style.opacity='0.5'; }, {passive:true});
+    el.addEventListener('touchend', e => {
+      el.style.opacity='1';
+      const t = e.changedTouches[0];
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      const zone = target && target.closest('.drop-zone');
+      if (zone && ti) dropOnZone(zone.dataset.cat, ti, el);
+      ti = null;
+    });
+    bank.appendChild(el);
+  });
+}
+
+function dropOnZone(zoneCat, item, el) {
+  const correct = (zoneCat === item.cat);
+  if (correct) gameScore++;
+  document.getElementById('game-score').textContent = gameScore;
+  const badge = document.createElement('div');
+  badge.className = 'sorted-item ' + (correct ? 'correct' : 'incorrect');
+  badge.textContent = item.label + (correct ? ' ✓' : ' ✗');
+  document.getElementById('zone-'+zoneCat+'-items').appendChild(badge);
+  if (el) el.remove();
+}
+
+function resetGame() { buildGame(); }
+
+['bio','earth','made'].forEach(cat => {
+  const zone = document.getElementById('zone-'+cat);
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('over');
+    if (!dragItem) return;
+    const el = document.querySelector('[data-id="'+dragItem.id+'"]');
+    dropOnZone(cat, dragItem, el); dragItem = null;
+  });
+});
+
+buildGame();
+
+/* ════════════════════════════ SLIDE 6: TRICKY CARDS ════════════════════════════ */
+function flipTricky(card) {
+  const ans = card.querySelector('.tricky-answer');
+  ans.classList.toggle('open');
+}
+
+/* ════════════════════════════ SLIDE 9: RAW MATERIALS GAME ════════════════════════════ */
+const RAW_ITEMS = [
+  { emoji:'📄', name:'Paper',         options:['🌲 Trees','🪨 Sand','⛏️ Iron ore'], correct:0, source:'biological' },
+  { emoji:'🔩', name:'Metal bolt',    options:['🌾 Wheat','⛏️ Mineral ore','🌲 Trees'], correct:1, source:'natural Earth' },
+  { emoji:'🪟', name:'Glass',         options:['🏖️ Sand','🐄 Cow','🧪 Crude oil'], correct:0, source:'natural Earth' },
+  { emoji:'🍬', name:'Sugar',         options:['🪨 Rocks','🌾 Sugarcane','🧪 Crude oil'], correct:1, source:'biological' },
+  { emoji:'🧴', name:'Plastic',       options:['🌲 Trees','🏖️ Sand','🛢️ Crude oil'], correct:2, source:'natural Earth' },
+  { emoji:'🪑', name:'Wooden chair',  options:['🌲 Trees','⛏️ Iron ore','🧪 Crude oil'], correct:0, source:'biological' },
+];
+let rawScore = 0;
+
+function buildRawGame() {
+  rawScore = 0;
+  document.getElementById('raw-score').textContent = '0';
+  const grid = document.getElementById('raw-grid');
+  grid.innerHTML = '';
+  RAW_ITEMS.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'raw-card'; card.id = 'raw-card-'+idx;
+    card.innerHTML = `
+      <div class="raw-product-emoji">${item.emoji}</div>
+      <div class="raw-product-name">${item.name}</div>
+      <div class="raw-options">
+        ${item.options.map((opt,oi) => `<button class="raw-opt" onclick="answerRaw(${idx},${oi},this)">${opt}</button>`).join('')}
+      </div>
+      <div class="raw-result" id="raw-res-${idx}"></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function answerRaw(itemIdx, chosenIdx, btn) {
+  const item = RAW_ITEMS[itemIdx];
+  const card = document.getElementById('raw-card-'+itemIdx);
+  if (card.classList.contains('solved')) return;
+  card.querySelectorAll('.raw-opt').forEach(b => b.disabled = true);
+  const correct = (chosenIdx === item.correct);
+  btn.classList.add(correct ? 'opt-correct' : 'opt-wrong');
+  if (correct) {
+    card.classList.add('solved');
+    rawScore++;
+    document.getElementById('raw-score').textContent = rawScore;
+    document.getElementById('raw-res-'+itemIdx).textContent = '✅ From ' + item.source + '!';
+  } else {
+    document.getElementById('raw-res-'+itemIdx).textContent = '❌ Try ' + item.options[item.correct];
+    const correctBtn = card.querySelectorAll('.raw-opt')[item.correct];
+    correctBtn.classList.add('opt-correct');
+  }
+}
+
+buildRawGame();
+
+/* ════════════════════════════ SLIDE 12: REAL OR FAKE GAME ════════════════════════════ */
+const ORT_ITEMS = [
+  { emoji:'🌹', name:'Red Rose',        realIsReal:true,  clue:'Has orientation (stem up, petals out), bilateral symmetry, fine petal veins, needs water to survive.' },
+  { emoji:'💐', name:'Silk Flowers',     realIsReal:false, clue:'Silk flowers look symmetrical but feel smooth — no fine cell structure, no roots, never wilts. Human-made!' },
+  { emoji:'🍎', name:'Real Apple',       realIsReal:true,  clue:'Has a stalk, radial symmetry, fine skin texture with pores. Will rot if you leave it — tenuous quality!' },
+  { emoji:'🧸', name:'Plush Parrot',     realIsReal:false, clue:'No orientation (flip it any way), no fine biological structure, no metabolism, won\'t die without food.' },
+  { emoji:'🌿', name:'Fern Leaf',        realIsReal:true,  clue:'Beautiful bilateral symmetry, intricate vein patterns (fine structure), wilts without water — definitely alive!' },
+  { emoji:'🪆', name:'Wooden Toy Bird', realIsReal:false, clue:'Made from wood (biological raw material) but shaped by humans. Smooth, uniform — no biological fine structure.' },
+];
+let orfScore = 0;
+
+function buildOrfGame() {
+  orfScore = 0;
+  document.getElementById('orf-score-display').textContent = '0';
+  const grid = document.getElementById('orf-grid');
+  grid.innerHTML = '';
+  ORT_ITEMS.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'orf-card';
+    card.style.animationDelay = (idx*0.07)+'s';
+    card.innerHTML = `
+      <div class="orf-emoji">${item.emoji}</div>
+      <div class="orf-name">${item.name}</div>
+      <div class="orf-btns">
+        <button class="orf-btn" onclick="answerOrf(${idx},true,this)">🌿 Biological</button>
+        <button class="orf-btn" onclick="answerOrf(${idx},false,this)">⚙️ Human-Made</button>
+      </div>
+      <div class="orf-feedback" id="orf-fb-${idx}"></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function answerOrf(idx, guessReal, btn) {
+  const item = ORT_ITEMS[idx];
+  const card = document.getElementById('orf-grid').children[idx];
+  card.querySelectorAll('.orf-btn').forEach(b => b.disabled = true);
+  const correct = (guessReal === item.realIsReal);
+  btn.classList.add(correct ? 'btn-correct' : 'btn-wrong');
+  if (correct) { orfScore++; document.getElementById('orf-score-display').textContent = orfScore; }
+  document.getElementById('orf-fb-'+idx).textContent = (correct ? '✅ ' : '❌ ') + item.clue;
+}
+
+buildOrfGame();
+
+/* ════════════════════════════ SLIDE 17: STORIES VS REALITY ════════════════════════════ */
+function revealSvr(idx) {
+  const ans = document.getElementById('svr-ans-'+idx);
+  ans.classList.toggle('open');
+}
+
+/* ════════════════════════════ SESSION 1 QUIZ ════════════════════════════ */
+const S1_QUESTIONS = [
+  {
+    q: 'A spider spins a web to catch food. Which category does the web belong to?',
+    opts: ['🌿 Biological — made by a living creature', '🪨 Natural Earth — found outdoors in nature', '⚙️ Human-Made — it\'s a structure built on purpose', '❓ None — it\'s just sticky string'],
+    ans: 0,
+    feedback: [
+      '🎉 Yes! A spider\'s web is produced by a living animal — it\'s 100% biological, just like honey or a bird\'s nest!',
+      'Natural Earth things form without a living thing making them. A spider actively spins this web!',
+      'Human-made means shaped by a PERSON. A spider is not a person — it\'s a living creature, so what it makes is biological!',
+      'Biological products don\'t have to look "alive" — the spider that made it is biological, so the web is too!'
+    ]
+  },
+  {
+    q: 'Which of these is a "Natural Earth" material?',
+    opts: ['🍯 Honey (produced by bees)', '🪵 Wooden plank (shaped by humans)', '🏖️ Sand (forms naturally without any living thing making it)', '🍞 Bread (baked by a person from flour)'],
+    ans: 2,
+    feedback: [
+      'Honey is made BY bees — living creatures — so it\'s biological, not natural Earth!',
+      'A wooden plank is shaped by a human, making it human-made. The raw material (tree) was biological!',
+      '🎉 Correct! Sand is a natural Earth material — it forms from the weathering of rocks with no living thing required to make it!',
+      'Bread is made by a person — human-made! The wheat came from a biological source, but the bread itself was processed by humans.'
+    ]
+  },
+  {
+    q: 'You trace a glass window back to its raw material. The raw material is sand, melted and shaped. Which category is the FINISHED glass window?',
+    opts: ['🪨 Natural Earth — it came from sand', '🌿 Biological — glass is clear like water', '⚙️ Human-Made — a person melted sand and shaped it', '❓ A new category called "processed"'],
+    ans: 2,
+    feedback: [
+      'Sand IS natural Earth — but once a human processes and shapes it into glass, the finished product is human-made!',
+      'Glass has nothing biological in it. It comes from sand (natural Earth) and is shaped by humans!',
+      '🎉 Exactly! The raw material (sand) is natural Earth — but a human designed and made the glass. The finished product is human-made!',
+      'We don\'t need a new category! Human-made covers all things shaped and created by people — including processed materials like glass.'
+    ]
+  },
+  {
+    q: 'A seashell you find on the beach — which category does it belong to?',
+    opts: ['🌿 Biological — built by a living mollusc', '🪨 Natural Earth — it\'s lying on the beach like a rock', '⚙️ Human-Made — it has a very regular pattern', '❓ It depends where you found it'],
+    ans: 0,
+    feedback: [
+      '🎉 Spot on! A shell was grown by a living mollusc — it\'s a product of a living organism. Even though the creature is gone, the shell is still biological!',
+      'Just because something is found outdoors doesn\'t make it natural Earth. A fallen feather is also "on the ground" but it\'s biological!',
+      'Regular patterns don\'t make something human-made — many biological things have beautiful patterns (snowflakes, spirals, feathers). The KEY is whether a living thing made it!',
+      'Category doesn\'t change based on location — the history of how it was made is what matters!'
+    ]
+  },
+  {
+    q: 'TRICKY! Coal forms deep underground from ancient plants that lived millions of years ago. What makes this classification difficult?',
+    opts: ['Coal looks black, so it must be human-made', 'Its ORIGIN is biological (plants) but it\'s typically classified as a natural Earth resource — showing categories can get messy', 'Humans mine coal, which makes it human-made', 'Coal is so old that it has no category'],
+    ans: 1,
+    feedback: [
+      'Colour has nothing to do with category! Biological things come in every colour — charcoal, black seeds, dark soil are all biological!',
+      '🎉 Brilliant! Coal is a genuinely tricky case. Its origin is biological (ancient plants) but most textbooks classify it as a natural Earth material. This shows that classification systems are useful — but never perfect!',
+      'Mining is a process of EXTRACTING coal, not creating it. Humans didn\'t make coal — they just dug it up. That doesn\'t make it human-made!',
+      'Even very old things have categories. Coal is just a tricky case at the border between biological and natural Earth!'
+    ]
+  },
+];
+let s1qIdx = 0, s1Score = 0, s1answered = false;
+
+function s1BuildProgress() {
+  const p = document.getElementById('s1-progress'); p.innerHTML = '';
+  S1_QUESTIONS.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i < s1qIdx ? ' answered' : '') + (i === s1qIdx ? ' current' : '');
+    p.appendChild(d);
+  });
+}
+
+function s1LoadQuestion() {
+  s1answered = false;
+  const q = S1_QUESTIONS[s1qIdx];
+  document.getElementById('s1-qnum').textContent = 'QUESTION '+(s1qIdx+1)+' OF '+S1_QUESTIONS.length;
+  document.getElementById('s1-qtext').textContent = q.q;
+  document.getElementById('s1-feedback').textContent = '';
+  document.getElementById('s1-feedback').className = 'q-feedback';
+  document.getElementById('s1-next-btn').classList.remove('show');
+  const opts = document.getElementById('s1-opts'); opts.innerHTML = '';
+  q.opts.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-btn'; btn.textContent = opt;
+    btn.onclick = () => s1AnswerQuestion(i, btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('s1-score-display').textContent = s1Score;
+  s1BuildProgress();
+}
+
+function s1AnswerQuestion(idx, btn) {
+  if (s1answered) return;
+  s1answered = true;
+  const q = S1_QUESTIONS[s1qIdx];
+  const correct = (idx === q.ans);
+  if (correct) s1Score++;
+  document.querySelectorAll('#s1-opts .q-btn').forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+  });
+  if (!correct) btn.classList.add('incorrect');
+  const fb = document.getElementById('s1-feedback');
+  fb.textContent = q.feedback[idx];
+  fb.className = 'q-feedback ' + (correct ? 'good' : 'bad');
+  document.getElementById('s1-score-display').textContent = s1Score;
+  document.getElementById('s1-next-btn').classList.add('show');
+  if (s1qIdx === S1_QUESTIONS.length - 1) {
+    document.getElementById('s1-next-btn').textContent = 'See Your Score! 🏅';
+    document.getElementById('s1-next-btn').onclick = () => showSlide(13); // Session 1 end slide
+  }
+}
+
+function s1NextQuestion() {
+  s1qIdx++;
+  if (s1qIdx < S1_QUESTIONS.length) { s1LoadQuestion(); }
+  else { showSlide(13); } // Session 1 end slide
+}
+
+/* ════════════════════════════ SLIDE 18: QUIZ (SESSION 2 — PARTS 2 & 3) ════════════════════════════ */
+const QUESTIONS = [
+  // PART 2: THE 4 CLUES
+  {
+    q: 'What does "tenuous quality" mean as one of the 4 clues for recognising a living thing?',
+    opts: ['The thing is made of tiny cells', 'The thing can die, wither, or be permanently damaged', 'The thing has matching left and right sides', 'The thing grows toward light'],
+    ans: 1,
+    feedback: [
+      'Cells are more connected to fine structure! Tenuous quality is specifically about fragility and the ability to die.',
+      '🎉 Exactly! "Tenuous" means fragile and impermanent. A living thing can die, wilt, dry out, or be irreparably damaged. A rock cannot. This fragility is a sign of life!',
+      'Matching sides is Symmetry — a different clue! Tenuous quality is about fragility.',
+      'Growing toward light is called phototropism — a biological behaviour, but not the definition of tenuous quality!'
+    ]
+  },
+  {
+    q: 'You examine a beautiful plastic flower. It looks very real! Which of the 4 clues best reveals that it\'s NOT biological?',
+    opts: ['Orientation — it has no clear top and bottom', 'Symmetry — its petals don\'t match', 'Fine structure — it has no cell veins, no biological texture when examined closely', 'Tenuous quality — plastic flowers can\'t die'],
+    ans: 2,
+    feedback: [
+      'Actually, a plastic flower often DOES have a top and bottom! Orientation won\'t catch this one.',
+      'Most plastic flowers are actually well-made and DO look symmetrical. Symmetry alone won\'t give it away!',
+      '🎉 Brilliant! Under close examination, a real petal has intricate veins, cell structure, and biological texture. A plastic petal is smooth and uniform — no biological fine structure. That\'s the giveaway!',
+      'You\'re right that plastic can\'t "die" naturally — but tenuous quality is more subtle. Fine structure is the most reliably testable clue here.'
+    ]
+  },
+  {
+    q: 'Which of the 4 clues would you use to spot a living thing by looking at its OVERALL SHAPE?',
+    opts: ['Only Tenuous Quality — it can die', 'Orientation and Symmetry together — top/bottom and matching sides', 'Only Fine Structure — the detail patterns', 'You cannot tell from shape alone'],
+    ans: 1,
+    feedback: [
+      'Tenuous quality (fragility) is about whether it can die — not about shape!',
+      '🎉 Perfect! Orientation (a clear top/bottom, front/back) and Symmetry (matching halves) are both shape clues. Together they reveal the biological body plan — something rocks and machines don\'t naturally have!',
+      'Fine structure is about tiny detail — cell patterns, veins — not the overall body shape.',
+      'Orientation and symmetry are both shape clues — and they work well together to reveal living things!'
+    ]
+  },
+  // PART 3: TECHNOLOGY & ANIMAL BUILDERS
+  {
+    q: 'What does the word "technology" mean in its broadest scientific sense?',
+    opts: ['Only computers, phones, and electronic devices', 'Any process of taking raw materials and transforming them into useful things or structures', 'Only things invented in the last 100 years', 'Things that are powered by electricity'],
+    ans: 1,
+    feedback: [
+      'Computers and phones are examples of technology — but the word covers much more than electronics!',
+      '🎉 Correct! In science, technology means any process of transforming raw materials into useful structures — whether it\'s a human factory, a beaver\'s dam, or even your own body building new cells!',
+      'Humans have been making technology for millions of years — stone tools, pottery, and weaving all count!',
+      'Technology doesn\'t require electricity! A woven basket, a carved bone tool, or a beaver dam all count as technology.'
+    ]
+  },
+  {
+    q: 'Beavers build dams from logs and mud to create ponds. Is a beaver dam a form of "technology" in the broad science sense?',
+    opts: ['No — only humans make technology', 'Yes — it involves taking raw materials and creating a useful structure ✓', 'Yes — beavers planned and designed it like an engineer', 'No — it\'s just an accident of nature'],
+    ans: 1,
+    feedback: [
+      'In the BFSU broad definition, technology means transforming raw materials into useful structures — which beavers definitely do!',
+      '🎉 Exactly! A beaver dam takes raw materials (logs, mud) and creates a structure that serves a purpose (a pond). That fits the broad definition of technology — even though beavers don\'t consciously "design"!',
+      'Careful — beavers follow instinct, not conscious planning! That\'s an important distinction from human technology.',
+      'Far from an accident! Beavers are genetically programmed to build dams — it\'s highly organised behaviour, just driven by instinct rather than thought.'
+    ]
+  },
+  {
+    q: 'Velcro was invented after an engineer studied burdock burrs that stuck to his dog\'s fur. What is the name for this type of invention?',
+    opts: ['Evolution', 'Biomimicry', 'Natural technology', 'Conservation'],
+    ans: 1,
+    feedback: [
+      'Evolution is the process by which living things change over generations. Biomimicry is the word for copying nature\'s designs!',
+      '🎉 Biomimicry! "Bio" means life, "mimicry" means copying. When inventors study living things and use what they find to design new technology, that\'s biomimicry!',
+      'Good intuition — living things DO have amazing natural structures. But the word for copying them to make human inventions is biomimicry!',
+      'Conservation means protecting natural resources. Biomimicry is specifically about copying biological designs!'
+    ]
+  },
+  {
+    q: 'A bird builds a nest using twigs and grass. What is the KEY difference between this and a human building a house?',
+    opts: ['They\'re the same — both use raw materials from nature', 'Birds use conscious thought; humans use instinct', 'Humans use conscious thought and can improve designs; birds follow instinct from birth', 'Humans use biological materials; birds use natural Earth materials'],
+    ans: 2,
+    feedback: [
+      'Both DO use raw materials — but the crucial difference is HOW the builder decides what to do!',
+      'It\'s the other way around! Humans use conscious thought; birds follow instinct (automatic behaviour they\'re born with).',
+      '🎉 Brilliant! Humans plan, design, experiment, and improve their technology. Birds are born knowing how to build their species\' specific nest — no architecture school, no new designs, no improvements over a lifetime!',
+      'Birds actually use mostly biological materials too (twigs, grass = biological). The difference is in THINKING, not materials!'
+    ]
+  },
+  {
+    q: 'Which of these is the BEST example of biomimicry — copying nature to make a new invention?',
+    opts: ['Building a steel bridge using iron ore', 'Inventing swim fins shaped like a frog\'s webbed feet', 'Making plastic packaging for food', 'Discovering electricity'],
+    ans: 1,
+    feedback: [
+      'Using iron ore is extracting a natural Earth material — useful, but not copying a biological design!',
+      '🎉 Yes! Swim fins copy the shape of a frog\'s foot — a biological design evolved over millions of years to push water efficiently. That\'s biomimicry at work!',
+      'Plastic packaging is made from processed oil — a natural Earth material — but it\'s not copying a biological design or behaviour.',
+      'Discovering electricity was observing a natural phenomenon, not copying a biological design!'
+    ]
+  },
+  // CRITICAL THINKING
+  {
+    q: 'Why can\'t even the most advanced human factory perfectly copy a living leaf?',
+    opts: ['Leaves are too small and delicate', 'Living systems can self-repair, grow, and reproduce using biological processes that no factory can yet replicate', 'Factories don\'t use green pigments', 'Humans haven\'t tried hard enough yet'],
+    ans: 1,
+    feedback: [
+      'Size isn\'t the real reason — humans can make tiny devices. The deeper difference is what living systems can DO!',
+      '🎉 Profound! A leaf simultaneously captures sunlight, produces sugar, regulates water, grows new cells, heals damage, and reproduces. No human factory can do all of this in one self-contained system — living technology is still far more sophisticated!',
+      'Pigments are easy to make! The real gap is in the living processes: self-repair, growth, and self-replication.',
+      'It\'s not about effort — it\'s about the fundamental difference between living and non-living systems. Living things are irreducibly complex in ways that technology hasn\'t yet matched.'
+    ]
+  },
+  {
+    q: 'HARDEST! Your body takes food and water and turns them into bones, blood, and brain cells. Is this a kind of "technology"?',
+    opts: ['No — technology is only what humans deliberately make in factories', 'Yes — your body takes raw materials and processes them into complex structures, just like technology', 'No — because your body doesn\'t think about what it\'s doing', 'Yes — but only if a scientist specifically designed your body'],
+    ans: 1,
+    feedback: [
+      'Technology doesn\'t have to be made consciously in a factory! Any systematic process that transforms raw materials into useful structures fits the broad definition.',
+      '🎉 Superb! Your body is the most sophisticated natural technology we know. It takes food (biological raw material) + water + air (natural Earth) and builds bones, blood, and brain cells automatically. No human factory comes close to this complexity!',
+      'Your body does it automatically — but the PROCESS is exactly what technology does: raw material in, complex structure out. The definition of technology doesn\'t require conscious thinking!',
+      'Nobody designed your body in a lab — it evolved over billions of years. But the PROCESS still perfectly fits the broad definition of technology!'
+    ]
+  },
+];
+
+let qIndex = 0, quizScore = 0, answered = false;
+
+function buildQuizProgress() {
+  const p = document.getElementById('quiz-progress'); p.innerHTML = '';
+  QUESTIONS.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i<qIndex?' answered':'') + (i===qIndex?' current':'');
+    p.appendChild(d);
+  });
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = QUESTIONS[qIndex];
+  document.getElementById('q-number').textContent = 'QUESTION '+(qIndex+1)+' OF '+QUESTIONS.length;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-feedback').className = 'q-feedback';
+  document.getElementById('q-next-btn').classList.remove('show');
+  const opts = document.getElementById('q-options'); opts.innerHTML = '';
+  q.opts.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-btn'; btn.textContent = opt;
+    btn.onclick = () => answerQuestion(i, btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('quiz-score-display').textContent = quizScore;
+  buildQuizProgress();
+}
+
+function answerQuestion(chosen, btn) {
+  if (answered) return; answered = true;
+  const q = QUESTIONS[qIndex];
+  const correct = (chosen === q.ans);
+  if (correct) quizScore++;
+  document.querySelectorAll('#q-options .q-btn').forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === chosen && !correct) b.classList.add('incorrect');
+  });
+  const fb = document.getElementById('q-feedback');
+  fb.innerHTML = q.feedback[chosen];
+  fb.className = 'q-feedback ' + (correct ? 'good' : 'bad');
+  document.getElementById('quiz-score-display').textContent = quizScore;
+  if (qIndex < QUESTIONS.length - 1) {
+    document.getElementById('q-next-btn').classList.add('show');
+    document.getElementById('q-next-btn').textContent = 'Next Question →';
+  } else {
+    document.getElementById('q-next-btn').classList.add('show');
+    document.getElementById('q-next-btn').textContent = 'See My Score! 🎉';
+    document.getElementById('q-next-btn').onclick = () => {
+      const total = QUESTIONS.length;
+      const stars = quizScore===total?'⭐⭐⭐':quizScore>=total*0.7?'⭐⭐':'⭐';
+      document.getElementById('final-score-text').textContent = 'Score: '+quizScore+' / '+total+'  '+stars;
+      launchConfetti();
+      showSlide(26);
+    };
+  }
+}
+
+function nextQuestion() { qIndex++; loadQuestion(); }
+
+/* ════════════════════════════ SLIDE 20: CONFETTI ════════════════════════════ */
+function launchConfetti() {
+  const c = document.getElementById('confetti-container'); c.innerHTML = '';
+  const cols = ['4caf50','5d4037','1565c0','ffd740','e91e8c','7b2fbe','ffffff'];
+  for (let i=0;i<65;i++) {
+    const p = document.createElement('div'); p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}%;
+      background:#${cols[Math.floor(Math.random()*cols.length)]};
+      width:${8+Math.random()*10}px;height:${8+Math.random()*10}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*2}s;`;
+    c.appendChild(p);
+  }
+}
+
+/* ════════════════════════════ SLIDE ENTER HOOKS ════════════════════════════ */
+function onSlideEnter(idx) {
+  if (idx === 4)  buildGame();
+  if (idx === 9)  buildRawGame();
+  if (idx === 11) { s1qIdx = 0; s1Score = 0; s1answered = false; s1LoadQuestion(); }
+  if (idx === 17) buildOrfGame();
+  if (idx === 24) { qIndex = 0; quizScore = 0; answered = false; loadQuestion(); }
+}
+</script>
+</body>
+</html>
